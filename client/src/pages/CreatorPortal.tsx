@@ -14,7 +14,11 @@ import {
   Award,
   Bell,
   Settings,
-  Video
+  Video,
+  Upload,
+  FolderOpen,
+  MessageSquare,
+  Sparkles
 } from "lucide-react";
 
 export default function CreatorPortal() {
@@ -72,10 +76,10 @@ export default function CreatorPortal() {
               <span className="text-lg font-bold">排程直播</span>
             </div>
           </Button>
-          <Button size="lg" variant="outline" className="h-24">
+          <Button size="lg" variant="outline" className="h-24" onClick={() => setLocation('/upload-artwork')}>
             <div className="flex flex-col items-center gap-2">
-              <Video className="w-8 h-8" />
-              <span className="text-lg font-bold">上傳影片</span>
+              <Upload className="w-8 h-8" />
+              <span className="text-lg font-bold">上傳作品</span>
             </div>
           </Button>
         </motion.div>
@@ -166,6 +170,54 @@ export default function CreatorPortal() {
 
           {/* Sidebar */}
           <div className="space-y-6">
+            {/* Quick Access */}
+            <motion.div
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.3 }}
+            >
+              <Card className="p-6">
+                <div className="flex items-center gap-2 mb-4">
+                  <Sparkles className="w-5 h-5 text-primary" />
+                  <h3 className="font-bold">快速功能</h3>
+                </div>
+                <div className="space-y-2">
+                  <Button 
+                    variant="outline" 
+                    className="w-full justify-start"
+                    onClick={() => setLocation('/my-artworks')}
+                  >
+                    <FolderOpen className="w-4 h-4 mr-2" />
+                    作品管理後台
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    className="w-full justify-start"
+                    onClick={() => setLocation('/my-feed')}
+                  >
+                    <MessageSquare className="w-4 h-4 mr-2" />
+                    個人動態牆
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    className="w-full justify-start"
+                    onClick={() => setLocation('/community')}
+                  >
+                    <Users className="w-4 h-4 mr-2" />
+                    社群討論區
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    className="w-full justify-start"
+                    onClick={() => setLocation('/artist-zone')}
+                  >
+                    <TrendingUp className="w-4 h-4 mr-2" />
+                    藝術家專區
+                  </Button>
+                </div>
+              </Card>
+            </motion.div>
+
             {/* Learning Progress */}
             <motion.div
               initial={{ opacity: 0, x: 20 }}

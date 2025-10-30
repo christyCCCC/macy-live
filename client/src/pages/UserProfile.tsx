@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getLoginUrl } from "@/const";
 import { motion } from "framer-motion";
-import { Calendar, LogOut, Mail, Shield, User as UserIcon } from "lucide-react";
+import { Calendar, LogOut, Mail, Shield, User as UserIcon, Settings } from "lucide-react";
 import { useLocation } from "wouter";
 
 export default function UserProfile() {
@@ -109,15 +109,26 @@ export default function UserProfile() {
                     </CardDescription>
                   </div>
                 </div>
-                <Button 
-                  variant="outline" 
-                  size="sm"
-                  onClick={handleLogout}
-                  className="gap-2"
-                >
-                  <LogOut className="w-4 h-4" />
-                  登出
-                </Button>
+                <div className="flex gap-2">
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => setLocation("/settings")}
+                    className="gap-2"
+                  >
+                    <Settings className="w-4 h-4" />
+                    設定
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={handleLogout}
+                    className="gap-2"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    登出
+                  </Button>
+                </div>
               </div>
             </CardHeader>
           </Card>

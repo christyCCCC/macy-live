@@ -6,6 +6,7 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 import UserProfile from "./pages/UserProfile";
+import AccountSettings from "./pages/AccountSettings";
 import UploadArtwork from "./pages/UploadArtwork";
 import MyArtworks from "./pages/MyArtworks";
 import MyFeed from "./pages/MyFeed";
@@ -29,6 +30,7 @@ function Router() {
       <Route path={"/explore"} component={Explore} />
       <Route path={"/ranking"} component={Ranking} />
       <Route path="/profile" component={UserProfile} />
+      <Route path="/settings" component={AccountSettings} />
       <Route path="/upload-artwork" component={UploadArtwork} />
       <Route path="/my-artworks" component={MyArtworks} />
       <Route path="/my-feed" component={MyFeed} />

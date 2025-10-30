@@ -107,7 +107,7 @@ export default function Register() {
                 已經有帳號了?{" "}
                 <button
                   type="button"
-                  onClick={handleOAuthLogin}
+                  onClick={() => setLocation("/login")}
                   className="text-primary hover:underline font-medium"
                 >
                   立即登入

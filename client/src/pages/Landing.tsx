@@ -2,12 +2,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
-import { Sparkles, TrendingUp, Users, Zap, Play, Star, Award, Calendar, Gavel, Trophy } from "lucide-react";
+import { Sparkles, TrendingUp, Users, Zap, Play, Star, Award, Calendar, Gavel, Trophy, LogIn, UserPlus } from "lucide-react";
 import { useLocation } from "wouter";
+import { useAuth } from "@/_core/hooks/useAuth";
 
 
 export default function Landing() {
   const [, setLocation] = useLocation();
+  const { user } = useAuth();
 
   return (
     <div className="min-h-screen bg-background">
@@ -38,13 +40,28 @@ export default function Landing() {
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-              <Button size="lg" className="neon-glow text-lg px-8" onClick={() => setLocation('/portal')}>
-                <Play className="w-5 h-5 mr-2" />
-                立即開始直播
-              </Button>
-              <Button size="lg" variant="outline" className="text-lg px-8" onClick={() => setLocation('/explore')}>
-                探索創作者
-              </Button>
+              {user ? (
+                <>
+                  <Button size="lg" className="neon-glow text-lg px-8" onClick={() => setLocation('/portal')}>
+                    <Play className="w-5 h-5 mr-2" />
+                    立即開始直播
+                  </Button>
+                  <Button size="lg" variant="outline" className="text-lg px-8" onClick={() => setLocation('/explore')}>
+                    探索創作者
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button size="lg" className="neon-glow text-lg px-8" onClick={() => setLocation('/register')}>
+                    <UserPlus className="w-5 h-5 mr-2" />
+                    立即註冊
+                  </Button>
+                  <Button size="lg" variant="outline" className="text-lg px-8" onClick={() => setLocation('/login')}>
+                    <LogIn className="w-5 h-5 mr-2" />
+                    登入
+                  </Button>
+                </>
+              )}
             </div>
           </motion.div>
         </div>

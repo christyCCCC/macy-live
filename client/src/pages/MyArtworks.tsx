@@ -1,0 +1,370 @@
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { motion } from "framer-motion";
+import { Plus, Edit, Trash2, Eye, EyeOff, TrendingUp, Clock, Gavel, Heart } from "lucide-react";
+import { useState } from "react";
+import { useLocation } from "wouter";
+import { toast } from "sonner";
+
+interface Artwork {
+  id: number;
+  title: string;
+  image: string;
+  category: string;
+  currentBid: number;
+  startingBid: number;
+  bids: number;
+  likes: number;
+  endTime: Date;
+  status: "active" | "draft" | "ended";
+  isPublished: boolean;
+}
+
+export default function MyArtworks() {
+  const [, setLocation] = useLocation();
+  const [artworks, setArtworks] = useState<Artwork[]>([
+    {
+      id: 1,
+      title: "數位夢境 #001",
+      image: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800",
+      category: "數位藝術",
+      currentBid: 15000,
+      startingBid: 10000,
+      bids: 23,
+      likes: 156,
+      endTime: new Date(Date.now() + 2 * 60 * 60 * 1000),
+      status: "active",
+      isPublished: true,
+    },
+    {
+      id: 2,
+      title: "抽象宇宙",
+      image: "https://images.unsplash.com/photo-1549887534-1541e9326642?w=800",
+      category: "抽象畫",
+      currentBid: 0,
+      startingBid: 5000,
+      bids: 0,
+      likes: 0,
+      endTime: new Date(Date.now() + 24 * 60 * 60 * 1000),
+      status: "draft",
+      isPublished: false,
+    },
+    {
+      id: 3,
+      title: "賽博龐克城市",
+      image: "https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?w=800",
+      category: "3D藝術",
+      currentBid: 22000,
+      startingBid: 15000,
+      bids: 45,
+      likes: 234,
+      endTime: new Date(Date.now() - 1 * 60 * 60 * 1000),
+      status: "ended",
+      isPublished: true,
+    },
+  ]);
+
+  const handleTogglePublish = (id: number) => {
+    setArtworks(artworks.map(art => 
+      art.id === id ? { ...art, isPublished: !art.isPublished, status: !art.isPublished ? "active" : "draft" as const } : art
+    ));
+    toast.success("作品狀態已更新");
+  };
+
+  const handleDelete = (id: number) => {
+    if (confirm("確定要刪除這件作品嗎?此操作無法復原。")) {
+      setArtworks(artworks.filter(art => art.id !== id));
+      toast.success("作品已刪除");
+    }
+  };
+
+  const formatTimeLeft = (endTime: Date) => {
+    const diff = endTime.getTime() - Date.now();
+    if (diff < 0) return "已結束";
+    const hours = Math.floor(diff / (1000 * 60 * 60));
+    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    return `${hours}小時 ${minutes}分`;
+  };
+
+  const activeArtworks = artworks.filter(a => a.status === "active");
+  const draftArtworks = artworks.filter(a => a.status === "draft");
+  const endedArtworks = artworks.filter(a => a.status === "ended");
+
+  const totalRevenue = endedArtworks.reduce((sum, art) => sum + art.currentBid, 0);
+  const totalBids = activeArtworks.reduce((sum, art) => sum + art.bids, 0);
+  const totalLikes = artworks.reduce((sum, art) => sum + art.likes, 0);
+
+  const renderArtworkCard = (artwork: Artwork) => (
+    <motion.div
+      key={artwork.id}
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3 }}
+    >
+      <Card className="overflow-hidden hover:shadow-lg transition-all">
+        <div className="relative aspect-square overflow-hidden">
+          <img 
+            src={artwork.image} 
+            alt={artwork.title}
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute top-3 left-3 flex gap-2">
+            <Badge variant={artwork.status === "active" ? "default" : artwork.status === "draft" ? "secondary" : "outline"}>
+              {artwork.status === "active" ? "進行中" : artwork.status === "draft" ? "草稿" : "已結束"}
+            </Badge>
+            <Badge variant="outline" className="bg-background/80 backdrop-blur-sm">
+              {artwork.category}
+            </Badge>
+          </div>
+        </div>
+
+        <CardHeader>
+          <CardTitle className="text-lg">{artwork.title}</CardTitle>
+          <CardDescription>
+            {artwork.status === "ended" 
+              ? `最終成交價: $${artwork.currentBid.toLocaleString()}`
+              : artwork.status === "draft"
+              ? "尚未上架"
+              : `當前出價: $${artwork.currentBid.toLocaleString()}`
+            }
+          </CardDescription>
+        </CardHeader>
+
+        <CardContent>
+          <div className="grid grid-cols-3 gap-4 text-sm">
+            <div className="text-center">
+              <div className="flex items-center justify-center gap-1 text-muted-foreground mb-1">
+                <Gavel className="w-4 h-4" />
+              </div>
+              <div className="font-medium">{artwork.bids}</div>
+              <div className="text-xs text-muted-foreground">出價次數</div>
+            </div>
+            <div className="text-center">
+              <div className="flex items-center justify-center gap-1 text-muted-foreground mb-1">
+                <Heart className="w-4 h-4" />
+              </div>
+              <div className="font-medium">{artwork.likes}</div>
+              <div className="text-xs text-muted-foreground">喜歡數</div>
+            </div>
+            <div className="text-center">
+              <div className="flex items-center justify-center gap-1 text-muted-foreground mb-1">
+                <Clock className="w-4 h-4" />
+              </div>
+              <div className="font-medium text-xs">{formatTimeLeft(artwork.endTime)}</div>
+              <div className="text-xs text-muted-foreground">剩餘時間</div>
+            </div>
+          </div>
+        </CardContent>
+
+        <CardFooter className="flex gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            className="flex-1"
+            onClick={() => toast.info("編輯功能開發中")}
+          >
+            <Edit className="w-4 h-4 mr-2" />
+            編輯
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            className="flex-1"
+            onClick={() => handleTogglePublish(artwork.id)}
+          >
+            {artwork.isPublished ? (
+              <>
+                <EyeOff className="w-4 h-4 mr-2" />
+                下架
+              </>
+            ) : (
+              <>
+                <Eye className="w-4 h-4 mr-2" />
+                上架
+              </>
+            )}
+          </Button>
+          <Button
+            variant="destructive"
+            size="sm"
+            onClick={() => handleDelete(artwork.id)}
+          >
+            <Trash2 className="w-4 h-4" />
+          </Button>
+        </CardFooter>
+      </Card>
+    </motion.div>
+  );
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <header className="border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-50">
+        <div className="container mx-auto px-4 h-16 flex items-center justify-between">
+          <motion.h1 
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            className="text-2xl font-bold cursor-pointer"
+            onClick={() => setLocation("/")}
+          >
+            MACY <span className="text-primary">LIVE</span>
+          </motion.h1>
+          <div className="flex items-center gap-4">
+            <Button variant="ghost" onClick={() => setLocation("/portal")}>
+              創作者入口
+            </Button>
+            <Button variant="ghost" onClick={() => setLocation("/artist-zone")}>
+              藝術家專區
+            </Button>
+            <Button onClick={() => setLocation("/upload-artwork")}>
+              <Plus className="w-4 h-4 mr-2" />
+              上傳作品
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <div className="container mx-auto px-4 py-12">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+        >
+          {/* Page Title */}
+          <div className="mb-8">
+            <h1 className="text-4xl font-bold mb-2">我的作品</h1>
+            <p className="text-muted-foreground">
+              管理您的藝術作品,追蹤拍賣進度和收益
+            </p>
+          </div>
+
+          {/* Stats Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <Card>
+              <CardHeader className="pb-3">
+                <CardDescription>總作品數</CardDescription>
+                <CardTitle className="text-3xl">{artworks.length}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-xs text-muted-foreground">
+                  {activeArtworks.length} 件進行中
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="pb-3">
+                <CardDescription>總出價次數</CardDescription>
+                <CardTitle className="text-3xl">{totalBids}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-xs text-muted-foreground">
+                  來自所有進行中的拍賣
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="pb-3">
+                <CardDescription>總喜歡數</CardDescription>
+                <CardTitle className="text-3xl">{totalLikes}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-xs text-muted-foreground">
+                  所有作品累計
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="pb-3">
+                <CardDescription>總收益</CardDescription>
+                <CardTitle className="text-3xl text-primary">
+                  ${totalRevenue.toLocaleString()}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-xs text-muted-foreground flex items-center gap-1">
+                  <TrendingUp className="w-3 h-3" />
+                  來自已結束的拍賣
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Artworks Tabs */}
+          <Tabs defaultValue="all" className="space-y-6">
+            <TabsList>
+              <TabsTrigger value="all">
+                全部 ({artworks.length})
+              </TabsTrigger>
+              <TabsTrigger value="active">
+                進行中 ({activeArtworks.length})
+              </TabsTrigger>
+              <TabsTrigger value="draft">
+                草稿 ({draftArtworks.length})
+              </TabsTrigger>
+              <TabsTrigger value="ended">
+                已結束 ({endedArtworks.length})
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="all" className="space-y-6">
+              {artworks.length === 0 ? (
+                <Card className="p-12 text-center">
+                  <p className="text-muted-foreground mb-4">您還沒有上傳任何作品</p>
+                  <Button onClick={() => setLocation("/upload-artwork")}>
+                    <Plus className="w-4 h-4 mr-2" />
+                    上傳第一件作品
+                  </Button>
+                </Card>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {artworks.map(renderArtworkCard)}
+                </div>
+              )}
+            </TabsContent>
+
+            <TabsContent value="active" className="space-y-6">
+              {activeArtworks.length === 0 ? (
+                <Card className="p-12 text-center">
+                  <p className="text-muted-foreground">沒有進行中的拍賣</p>
+                </Card>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {activeArtworks.map(renderArtworkCard)}
+                </div>
+              )}
+            </TabsContent>
+
+            <TabsContent value="draft" className="space-y-6">
+              {draftArtworks.length === 0 ? (
+                <Card className="p-12 text-center">
+                  <p className="text-muted-foreground">沒有草稿作品</p>
+                </Card>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {draftArtworks.map(renderArtworkCard)}
+                </div>
+              )}
+            </TabsContent>
+
+            <TabsContent value="ended" className="space-y-6">
+              {endedArtworks.length === 0 ? (
+                <Card className="p-12 text-center">
+                  <p className="text-muted-foreground">沒有已結束的拍賣</p>
+                </Card>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {endedArtworks.map(renderArtworkCard)}
+                </div>
+              )}
+            </TabsContent>
+          </Tabs>
+        </motion.div>
+      </div>
+    </div>
+  );
+}

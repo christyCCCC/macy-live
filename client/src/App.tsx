@@ -7,12 +7,20 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 import Landing from "./pages/Landing";
 import CreatorPortal from "./pages/CreatorPortal";
+import LiveRoom from "./pages/LiveRoom";
+import CreatorProfile from "./pages/CreatorProfile";
+import Explore from "./pages/Explore";
+import Ranking from "./pages/Ranking";
 
 function Router() {
   return (
     <Switch>
       <Route path={"/"} component={Landing} />
       <Route path={"/portal"} component={CreatorPortal} />
+      <Route path={"/live/:id"} component={LiveRoom} />
+      <Route path={"/creator/:id"} component={CreatorProfile} />
+      <Route path={"/explore"} component={Explore} />
+      <Route path={"/ranking"} component={Ranking} />
       <Route path={"/home"} component={Home} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}

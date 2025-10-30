@@ -32,10 +32,28 @@ export default function AccountSettings() {
   const [instagram, setInstagram] = useState("");
   const [twitter, setTwitter] = useState("");
 
-  // Notification settings
+  // Notification settings - Basic
   const [emailNotif, setEmailNotif] = useState(true);
   const [pushNotif, setPushNotif] = useState(true);
   const [marketingEmails, setMarketingEmails] = useState(false);
+  
+  // Notification settings - Artwork
+  const [notifArtworkBid, setNotifArtworkBid] = useState(true);
+  const [notifArtworkLike, setNotifArtworkLike] = useState(true);
+  const [notifAuctionEnd, setNotifAuctionEnd] = useState(true);
+  
+  // Notification settings - Social
+  const [notifComment, setNotifComment] = useState(true);
+  const [notifReply, setNotifReply] = useState(true);
+  const [notifMention, setNotifMention] = useState(true);
+  
+  // Notification settings - Follow
+  const [notifNewFollower, setNotifNewFollower] = useState(true);
+  const [notifFollowerPost, setNotifFollowerPost] = useState(false);
+  
+  // Notification settings - System
+  const [notifEvent, setNotifEvent] = useState(true);
+  const [notifUpdate, setNotifUpdate] = useState(false);
 
   // Privacy settings
   const [profilePublic, setProfilePublic] = useState(true);
@@ -284,33 +302,147 @@ export default function AccountSettings() {
                   <CardTitle>通知偏好</CardTitle>
                   <CardDescription>管理您想要接收的通知類型</CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-6">
-                  <div className="flex items-center justify-between">
-                    <div className="space-y-0.5">
-                      <Label>Email 通知</Label>
-                      <p className="text-sm text-muted-foreground">
-                        接收重要更新和活動通知
-                      </p>
+                <CardContent className="space-y-8">
+                  {/* Basic Notifications */}
+                  <div className="space-y-4">
+                    <h3 className="text-sm font-semibold text-primary">基本通知</h3>
+                    <div className="flex items-center justify-between">
+                      <div className="space-y-0.5">
+                        <Label>Email 通知</Label>
+                        <p className="text-sm text-muted-foreground">
+                          接收重要更新和活動通知
+                        </p>
+                      </div>
+                      <Switch checked={emailNotif} onCheckedChange={setEmailNotif} />
                     </div>
-                    <Switch checked={emailNotif} onCheckedChange={setEmailNotif} />
+                    <div className="flex items-center justify-between">
+                      <div className="space-y-0.5">
+                        <Label>推播通知</Label>
+                        <p className="text-sm text-muted-foreground">
+                          接收即時互動和訊息通知
+                        </p>
+                      </div>
+                      <Switch checked={pushNotif} onCheckedChange={setPushNotif} />
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <div className="space-y-0.5">
+                        <Label>行銷郵件</Label>
+                        <p className="text-sm text-muted-foreground">
+                          接收最新活動和優惠資訊
+                        </p>
+                      </div>
+                      <Switch checked={marketingEmails} onCheckedChange={setMarketingEmails} />
+                    </div>
                   </div>
-                  <div className="flex items-center justify-between">
-                    <div className="space-y-0.5">
-                      <Label>推播通知</Label>
-                      <p className="text-sm text-muted-foreground">
-                        接收即時互動和訊息通知
-                      </p>
+
+                  {/* Artwork Notifications */}
+                  <div className="space-y-4">
+                    <h3 className="text-sm font-semibold text-primary">作品相關</h3>
+                    <div className="flex items-center justify-between">
+                      <div className="space-y-0.5">
+                        <Label>作品被出價</Label>
+                        <p className="text-sm text-muted-foreground">
+                          當有人對您的作品出價時通知您
+                        </p>
+                      </div>
+                      <Switch checked={notifArtworkBid} onCheckedChange={setNotifArtworkBid} />
                     </div>
-                    <Switch checked={pushNotif} onCheckedChange={setPushNotif} />
+                    <div className="flex items-center justify-between">
+                      <div className="space-y-0.5">
+                        <Label>作品被喜歡</Label>
+                        <p className="text-sm text-muted-foreground">
+                          當有人喜歡您的作品時通知您
+                        </p>
+                      </div>
+                      <Switch checked={notifArtworkLike} onCheckedChange={setNotifArtworkLike} />
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <div className="space-y-0.5">
+                        <Label>拍賣結束</Label>
+                        <p className="text-sm text-muted-foreground">
+                          當您的作品拍賣結束時通知您
+                        </p>
+                      </div>
+                      <Switch checked={notifAuctionEnd} onCheckedChange={setNotifAuctionEnd} />
+                    </div>
                   </div>
-                  <div className="flex items-center justify-between">
-                    <div className="space-y-0.5">
-                      <Label>行銷郵件</Label>
-                      <p className="text-sm text-muted-foreground">
-                        接收最新活動和優惠資訊
-                      </p>
+
+                  {/* Social Notifications */}
+                  <div className="space-y-4">
+                    <h3 className="text-sm font-semibold text-primary">社群互動</h3>
+                    <div className="flex items-center justify-between">
+                      <div className="space-y-0.5">
+                        <Label>新留言</Label>
+                        <p className="text-sm text-muted-foreground">
+                          當有人留言您的作品或發文時通知您
+                        </p>
+                      </div>
+                      <Switch checked={notifComment} onCheckedChange={setNotifComment} />
                     </div>
-                    <Switch checked={marketingEmails} onCheckedChange={setMarketingEmails} />
+                    <div className="flex items-center justify-between">
+                      <div className="space-y-0.5">
+                        <Label>留言回覆</Label>
+                        <p className="text-sm text-muted-foreground">
+                          當有人回覆您的留言時通知您
+                        </p>
+                      </div>
+                      <Switch checked={notifReply} onCheckedChange={setNotifReply} />
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <div className="space-y-0.5">
+                        <Label>提及我</Label>
+                        <p className="text-sm text-muted-foreground">
+                          當有人在發文中提及您時通知您
+                        </p>
+                      </div>
+                      <Switch checked={notifMention} onCheckedChange={setNotifMention} />
+                    </div>
+                  </div>
+
+                  {/* Follow Notifications */}
+                  <div className="space-y-4">
+                    <h3 className="text-sm font-semibold text-primary">關注相關</h3>
+                    <div className="flex items-center justify-between">
+                      <div className="space-y-0.5">
+                        <Label>新粉絲</Label>
+                        <p className="text-sm text-muted-foreground">
+                          當有人關注您時通知您
+                        </p>
+                      </div>
+                      <Switch checked={notifNewFollower} onCheckedChange={setNotifNewFollower} />
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <div className="space-y-0.5">
+                        <Label>關注者發文</Label>
+                        <p className="text-sm text-muted-foreground">
+                          當您關注的人發佈新作品時通知您
+                        </p>
+                      </div>
+                      <Switch checked={notifFollowerPost} onCheckedChange={setNotifFollowerPost} />
+                    </div>
+                  </div>
+
+                  {/* System Notifications */}
+                  <div className="space-y-4">
+                    <h3 className="text-sm font-semibold text-primary">系統通知</h3>
+                    <div className="flex items-center justify-between">
+                      <div className="space-y-0.5">
+                        <Label>活動通知</Label>
+                        <p className="text-sm text-muted-foreground">
+                          接收平台活動和比賽資訊
+                        </p>
+                      </div>
+                      <Switch checked={notifEvent} onCheckedChange={setNotifEvent} />
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <div className="space-y-0.5">
+                        <Label>系統更新</Label>
+                        <p className="text-sm text-muted-foreground">
+                          接收平台功能更新和公告
+                        </p>
+                      </div>
+                      <Switch checked={notifUpdate} onCheckedChange={setNotifUpdate} />
+                    </div>
                   </div>
                 </CardContent>
               </Card>

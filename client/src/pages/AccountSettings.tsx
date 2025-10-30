@@ -6,7 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { motion, AnimatePresence } from "framer-motion";
-import { User, Lock, Bell, Shield, Trash2, Upload, Save, ArrowLeft, Menu, X } from "lucide-react";
+import { User, Lock, Bell, Shield, Trash2, Upload, Save, ArrowLeft, Menu, X, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
@@ -20,7 +20,7 @@ const useAuth = () => ({
   }
 });
 
-type SettingSection = "profile" | "security" | "notifications" | "privacy";
+type SettingSection = "profile" | "security" | "privacy";
 
 export default function AccountSettings() {
   const [, setLocation] = useLocation();
@@ -36,21 +36,6 @@ export default function AccountSettings() {
   const [instagram, setInstagram] = useState("");
   const [twitter, setTwitter] = useState("");
 
-  // Notification settings
-  const [emailNotif, setEmailNotif] = useState(true);
-  const [pushNotif, setPushNotif] = useState(true);
-  const [marketingEmails, setMarketingEmails] = useState(false);
-  const [notifArtworkBid, setNotifArtworkBid] = useState(true);
-  const [notifArtworkLike, setNotifArtworkLike] = useState(true);
-  const [notifAuctionEnd, setNotifAuctionEnd] = useState(true);
-  const [notifComment, setNotifComment] = useState(true);
-  const [notifReply, setNotifReply] = useState(true);
-  const [notifMention, setNotifMention] = useState(true);
-  const [notifNewFollower, setNotifNewFollower] = useState(true);
-  const [notifFollowerPost, setNotifFollowerPost] = useState(false);
-  const [notifEvent, setNotifEvent] = useState(true);
-  const [notifUpdate, setNotifUpdate] = useState(false);
-
   // Privacy settings
   const [profilePublic, setProfilePublic] = useState(true);
   const [showEmail, setShowEmail] = useState(false);
@@ -58,7 +43,6 @@ export default function AccountSettings() {
   const menuItems = [
     { id: "profile" as SettingSection, icon: User, label: "個人資料" },
     { id: "security" as SettingSection, icon: Lock, label: "安全性" },
-    { id: "notifications" as SettingSection, icon: Bell, label: "通知偏好" },
     { id: "privacy" as SettingSection, icon: Shield, label: "隱私設定" },
   ];
 
@@ -96,7 +80,7 @@ export default function AccountSettings() {
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={() => setLocation("/profile")}
+                onClick={() => setLocation("/")}
               >
                 <ArrowLeft className="w-5 h-5" />
               </Button>
@@ -284,192 +268,65 @@ export default function AccountSettings() {
 
                 {/* Security Section */}
                 {activeSection === "security" && (
-                  <Card className="bg-background/40 backdrop-blur-sm border-primary/20">
-                    <CardHeader>
-                      <CardTitle>安全性</CardTitle>
-                      <CardDescription>管理您的密碼和帳號安全</CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-6">
-                      <div>
-                        <h3 className="text-lg font-semibold mb-4">密碼</h3>
-                        <Button onClick={handleChangePassword} variant="outline" className="w-full">
-                          <Lock className="w-4 h-4 mr-2" />
-                          變更密碼
-                        </Button>
-                        <p className="text-sm text-muted-foreground mt-2">
-                          我們會發送密碼重設連結到您的信箱
-                        </p>
-                      </div>
+                  <div className="space-y-6">
+                    {/* Notifications Link Card */}
+                    <Card 
+                      className="bg-background/40 backdrop-blur-sm border-primary/20 cursor-pointer hover:border-primary/40 transition-colors"
+                      onClick={() => setLocation("/notifications")}
+                    >
+                      <CardContent className="p-6">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-4">
+                            <div className="p-3 bg-primary/20 rounded-lg">
+                              <Bell className="w-6 h-6 text-primary" />
+                            </div>
+                            <div>
+                              <h3 className="font-semibold text-lg">通知設定</h3>
+                              <p className="text-sm text-muted-foreground">
+                                管理您的通知偏好和提醒設定
+                              </p>
+                            </div>
+                          </div>
+                          <ChevronRight className="w-5 h-5 text-muted-foreground" />
+                        </div>
+                      </CardContent>
+                    </Card>
 
-                      <div className="pt-6 border-t border-destructive/20">
-                        <h3 className="text-lg font-semibold text-destructive mb-4">危險區域</h3>
-                        <Button
-                          onClick={handleDeleteAccount}
-                          variant="destructive"
-                          className="w-full"
-                        >
-                          <Trash2 className="w-4 h-4 mr-2" />
-                          刪除帳號
-                        </Button>
-                        <p className="text-sm text-muted-foreground mt-2">
-                          刪除帳號後,所有資料將永久移除且無法復原
-                        </p>
-                      </div>
-                    </CardContent>
-                  </Card>
-                )}
+                    {/* Security Settings */}
+                    <Card className="bg-background/40 backdrop-blur-sm border-primary/20">
+                      <CardHeader>
+                        <CardTitle>安全性</CardTitle>
+                        <CardDescription>管理您的密碼和帳號安全</CardDescription>
+                      </CardHeader>
+                      <CardContent className="space-y-6">
+                        <div>
+                          <h3 className="text-lg font-semibold mb-4">密碼</h3>
+                          <Button onClick={handleChangePassword} variant="outline" className="w-full">
+                            <Lock className="w-4 h-4 mr-2" />
+                            變更密碼
+                          </Button>
+                          <p className="text-sm text-muted-foreground mt-2">
+                            我們會發送密碼重設連結到您的信箱
+                          </p>
+                        </div>
 
-                {/* Notifications Section */}
-                {activeSection === "notifications" && (
-                  <Card className="bg-background/40 backdrop-blur-sm border-primary/20">
-                    <CardHeader>
-                      <CardTitle>通知偏好</CardTitle>
-                      <CardDescription>管理您想要接收的通知類型</CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-8">
-                      {/* Basic Notifications */}
-                      <div className="space-y-4">
-                        <h3 className="text-sm font-semibold text-primary">基本通知</h3>
-                        <div className="flex items-center justify-between">
-                          <div className="space-y-0.5">
-                            <Label>Email 通知</Label>
-                            <p className="text-sm text-muted-foreground">
-                              接收重要更新和活動通知
-                            </p>
-                          </div>
-                          <Switch checked={emailNotif} onCheckedChange={setEmailNotif} />
+                        <div className="pt-6 border-t border-destructive/20">
+                          <h3 className="text-lg font-semibold text-destructive mb-4">危險區域</h3>
+                          <Button
+                            onClick={handleDeleteAccount}
+                            variant="destructive"
+                            className="w-full"
+                          >
+                            <Trash2 className="w-4 h-4 mr-2" />
+                            刪除帳號
+                          </Button>
+                          <p className="text-sm text-muted-foreground mt-2">
+                            刪除帳號後,所有資料將永久移除且無法復原
+                          </p>
                         </div>
-                        <div className="flex items-center justify-between">
-                          <div className="space-y-0.5">
-                            <Label>推播通知</Label>
-                            <p className="text-sm text-muted-foreground">
-                              接收即時互動和訊息通知
-                            </p>
-                          </div>
-                          <Switch checked={pushNotif} onCheckedChange={setPushNotif} />
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <div className="space-y-0.5">
-                            <Label>行銷郵件</Label>
-                            <p className="text-sm text-muted-foreground">
-                              接收最新活動和優惠資訊
-                            </p>
-                          </div>
-                          <Switch checked={marketingEmails} onCheckedChange={setMarketingEmails} />
-                        </div>
-                      </div>
-
-                      {/* Artwork Notifications */}
-                      <div className="space-y-4">
-                        <h3 className="text-sm font-semibold text-primary">作品相關</h3>
-                        <div className="flex items-center justify-between">
-                          <div className="space-y-0.5">
-                            <Label>作品被出價</Label>
-                            <p className="text-sm text-muted-foreground">
-                              當有人對您的作品出價時通知您
-                            </p>
-                          </div>
-                          <Switch checked={notifArtworkBid} onCheckedChange={setNotifArtworkBid} />
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <div className="space-y-0.5">
-                            <Label>作品被喜歡</Label>
-                            <p className="text-sm text-muted-foreground">
-                              當有人喜歡您的作品時通知您
-                            </p>
-                          </div>
-                          <Switch checked={notifArtworkLike} onCheckedChange={setNotifArtworkLike} />
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <div className="space-y-0.5">
-                            <Label>拍賣結束</Label>
-                            <p className="text-sm text-muted-foreground">
-                              當您的作品拍賣結束時通知您
-                            </p>
-                          </div>
-                          <Switch checked={notifAuctionEnd} onCheckedChange={setNotifAuctionEnd} />
-                        </div>
-                      </div>
-
-                      {/* Social Notifications */}
-                      <div className="space-y-4">
-                        <h3 className="text-sm font-semibold text-primary">社群互動</h3>
-                        <div className="flex items-center justify-between">
-                          <div className="space-y-0.5">
-                            <Label>新留言</Label>
-                            <p className="text-sm text-muted-foreground">
-                              當有人留言您的作品或發文時通知您
-                            </p>
-                          </div>
-                          <Switch checked={notifComment} onCheckedChange={setNotifComment} />
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <div className="space-y-0.5">
-                            <Label>留言回覆</Label>
-                            <p className="text-sm text-muted-foreground">
-                              當有人回覆您的留言時通知您
-                            </p>
-                          </div>
-                          <Switch checked={notifReply} onCheckedChange={setNotifReply} />
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <div className="space-y-0.5">
-                            <Label>提及我</Label>
-                            <p className="text-sm text-muted-foreground">
-                              當有人在發文中提及您時通知您
-                            </p>
-                          </div>
-                          <Switch checked={notifMention} onCheckedChange={setNotifMention} />
-                        </div>
-                      </div>
-
-                      {/* Follow Notifications */}
-                      <div className="space-y-4">
-                        <h3 className="text-sm font-semibold text-primary">關注相關</h3>
-                        <div className="flex items-center justify-between">
-                          <div className="space-y-0.5">
-                            <Label>新粉絲</Label>
-                            <p className="text-sm text-muted-foreground">
-                              當有人關注您時通知您
-                            </p>
-                          </div>
-                          <Switch checked={notifNewFollower} onCheckedChange={setNotifNewFollower} />
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <div className="space-y-0.5">
-                            <Label>關注者發文</Label>
-                            <p className="text-sm text-muted-foreground">
-                              當您關注的人發佈新作品時通知您
-                            </p>
-                          </div>
-                          <Switch checked={notifFollowerPost} onCheckedChange={setNotifFollowerPost} />
-                        </div>
-                      </div>
-
-                      {/* System Notifications */}
-                      <div className="space-y-4">
-                        <h3 className="text-sm font-semibold text-primary">系統通知</h3>
-                        <div className="flex items-center justify-between">
-                          <div className="space-y-0.5">
-                            <Label>活動通知</Label>
-                            <p className="text-sm text-muted-foreground">
-                              接收平台活動和比賽資訊
-                            </p>
-                          </div>
-                          <Switch checked={notifEvent} onCheckedChange={setNotifEvent} />
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <div className="space-y-0.5">
-                            <Label>系統更新</Label>
-                            <p className="text-sm text-muted-foreground">
-                              接收平台功能更新和公告
-                            </p>
-                          </div>
-                          <Switch checked={notifUpdate} onCheckedChange={setNotifUpdate} />
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
+                      </CardContent>
+                    </Card>
+                  </div>
                 )}
 
                 {/* Privacy Section */}

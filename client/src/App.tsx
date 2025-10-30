@@ -5,6 +5,7 @@ import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
+import UserProfile from "./pages/UserProfile";
 import Landing from "./pages/Landing";
 import CreatorPortal from "./pages/CreatorPortal";
 import LiveRoom from "./pages/LiveRoom";
@@ -13,6 +14,7 @@ import Explore from "./pages/Explore";
 import Ranking from "./pages/Ranking";
 
 function Router() {
+  // make sure to consider if you need authentication for certain routes
   return (
     <Switch>
       <Route path={"/"} component={Landing} />
@@ -21,7 +23,7 @@ function Router() {
       <Route path={"/creator/:id"} component={CreatorProfile} />
       <Route path={"/explore"} component={Explore} />
       <Route path={"/ranking"} component={Ranking} />
-      <Route path={"/home"} component={Home} />
+      <Route path={"/profile"} component={UserProfile} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

@@ -3,6 +3,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { motion } from "framer-motion";
+import { useLocation } from "wouter";
 import { 
   Play, 
   DollarSign, 
@@ -17,6 +18,8 @@ import {
 } from "lucide-react";
 
 export default function CreatorPortal() {
+  const [, setLocation] = useLocation();
+
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
@@ -57,7 +60,7 @@ export default function CreatorPortal() {
           transition={{ delay: 0.1 }}
           className="grid md:grid-cols-3 gap-4 mb-8"
         >
-          <Button size="lg" className="h-24 neon-glow">
+          <Button size="lg" className="h-24 neon-glow" onClick={() => setLocation('/live/1')}>
             <div className="flex flex-col items-center gap-2">
               <Play className="w-8 h-8" />
               <span className="text-lg font-bold">開始直播</span>

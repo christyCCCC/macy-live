@@ -3,6 +3,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { motion } from "framer-motion";
+import { useLocation } from "wouter";
 import { 
   Heart, 
   Share2, 
@@ -18,6 +19,8 @@ import {
 } from "lucide-react";
 
 export default function CreatorProfile() {
+  const [, setLocation] = useLocation();
+
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
@@ -28,9 +31,8 @@ export default function CreatorProfile() {
               MACY LIVE
             </a>
             <div className="flex items-center gap-2">
-              <Button variant="ghost">探索</Button>
-              <Button variant="ghost">排行榜</Button>
-              <Button>我的頻道</Button>
+              <Button variant="ghost" onClick={() => setLocation('/explore')}>探索</Button>
+              <Button variant="ghost" onClick={() => setLocation('/ranking')}>排行榜</Button>
             </div>
           </div>
         </div>
@@ -38,7 +40,7 @@ export default function CreatorProfile() {
 
       {/* Cover Banner */}
       <div className="relative h-64 bg-gradient-primary overflow-hidden">
-        <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-20"></div>
+
         <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-background to-transparent"></div>
       </div>
 

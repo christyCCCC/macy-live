@@ -3,6 +3,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { motion } from "framer-motion";
+import { useLocation } from "wouter";
 import { 
   Trophy, 
   TrendingUp, 
@@ -15,6 +16,8 @@ import {
 } from "lucide-react";
 
 export default function Ranking() {
+  const [, setLocation] = useLocation();
+
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
@@ -25,8 +28,8 @@ export default function Ranking() {
               MACY LIVE
             </a>
             <div className="flex items-center gap-2">
-              <Button variant="ghost">探索</Button>
-              <Button variant="ghost">我的頻道</Button>
+              <Button variant="ghost" onClick={() => setLocation('/explore')}>探索</Button>
+              <Button variant="ghost" onClick={() => setLocation('/portal')}>我的頻道</Button>
             </div>
           </div>
         </div>
@@ -34,7 +37,7 @@ export default function Ranking() {
 
       {/* Hero Section */}
       <div className="relative bg-gradient-stage py-16 overflow-hidden">
-        <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10"></div>
+
         <div className="container relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}

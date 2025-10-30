@@ -14,7 +14,10 @@ import {
   Maximize,
   Volume2,
   MoreVertical,
-  Sparkles
+  Sparkles,
+  MessageCircle,
+  X,
+  ChevronRight
 } from "lucide-react";
 import { useState } from "react";
 
@@ -22,16 +25,35 @@ export default function LiveRoom() {
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState(chatMessages);
   const [likes, setLikes] = useState(1234);
+  const [showGiftAnimation, setShowGiftAnimation] = useState(false);
+  const [showChat, setShowChat] = useState(true);
+  const [unreadCount, setUnreadCount] = useState(0);
 
   const handleSendMessage = () => {
     if (message.trim()) {
       setMessages([...messages, {
-        user: "你",
+        user: "我",
         message: message,
         time: "剛剛",
         isOwn: true
       }]);
       setMessage("");
+    }
+  };
+
+  // 當聊天室關閉時,新訊息增加未讀計數
+  const addMessage = (newMessage: any) => {
+    setMessages([...messages, newMessage]);
+    if (!showChat) {
+      setUnreadCount(prev => prev + 1);
+    }
+  };
+
+  // 當開啟聊天室時,清除未讀計數
+  const handleToggleChat = (show: boolean) => {
+    setShowChat(show);
+    if (show) {
+      setUnreadCount(0);
     }
   };
 
@@ -57,6 +79,19 @@ export default function LiveRoom() {
             <div className="flex items-center gap-2">
               <Button variant="ghost" size="icon">
                 <Share2 className="w-5 h-5" />
+              </Button>
+              <Button 
+                variant="ghost" 
+                size="icon"
+                onClick={() => handleToggleChat(!showChat)}
+                className="lg:hidden relative"
+              >
+                <MessageCircle className="w-5 h-5" />
+                {!showChat && unreadCount > 0 && (
+                  <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full text-[10px] flex items-center justify-center text-white font-bold animate-pulse">
+                    {unreadCount > 9 ? '9+' : unreadCount}
+                  </span>
+                )}
               </Button>
               <Button variant="ghost" size="icon">
                 <MoreVertical className="w-5 h-5" />
@@ -148,7 +183,16 @@ export default function LiveRoom() {
         </div>
 
         {/* Chat Sidebar */}
-        <div className="w-full lg:w-96 flex flex-col border-l border-border bg-card">
+        <motion.div 
+          initial={false}
+          animate={{ 
+            width: showChat ? 'auto' : '0px',
+            opacity: showChat ? 1 : 0
+          }}
+          transition={{ duration: 0.3 }}
+          className="w-full lg:w-96 flex flex-col border-l border-border bg-card relative"
+          style={{ display: showChat ? 'flex' : 'none' }}
+        >
           {/* Chat Header */}
           <div className="p-4 border-b border-border">
             <div className="flex items-center justify-between">
@@ -227,13 +271,36 @@ export default function LiveRoom() {
               </Button>
             </div>
           </div>
-        </div>
+
+          {/* Close Chat Button (Inside Chat - Desktop) */}
+          <button
+            onClick={() => handleToggleChat(false)}
+            className="hidden lg:block absolute top-4 right-4 z-50 p-2 rounded-lg bg-muted hover:bg-muted/80 transition-all"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
+        </motion.div>
+
+        {/* Toggle Chat Button (Desktop - When Hidden) */}
+        {!showChat && (
+          <motion.button
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            onClick={() => handleToggleChat(true)}
+            className="hidden lg:flex fixed right-0 top-1/2 -translate-y-1/2 bg-primary text-black p-3 rounded-l-lg hover:bg-primary/90 transition-all neon-glow z-50 items-center gap-2 relative"
+          >
+            <MessageCircle className="w-6 h-6" />
+            {unreadCount > 0 && (
+              <span className="absolute -top-2 -left-2 w-6 h-6 bg-red-500 rounded-full text-xs flex items-center justify-center text-white font-bold animate-pulse">
+                {unreadCount > 9 ? '9+' : unreadCount}
+              </span>
+            )}
+          </motion.button>
+        )}
       </div>
     </div>
   );
 }
-
-const [showGiftAnimation, setShowGiftAnimation] = useState(false);
 
 const viewCount = "3.2K";
 const onlineUsers = "892";

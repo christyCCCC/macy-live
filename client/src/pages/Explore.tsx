@@ -3,6 +3,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { motion } from "framer-motion";
+import { useLocation } from "wouter";
 import { 
   Search, 
   TrendingUp, 
@@ -14,6 +15,8 @@ import {
 } from "lucide-react";
 
 export default function Explore() {
+  const [, setLocation] = useLocation();
+
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
@@ -33,8 +36,8 @@ export default function Explore() {
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <Button variant="ghost">排行榜</Button>
-              <Button>我的頻道</Button>
+              <Button variant="ghost" onClick={() => setLocation('/ranking')}>排行榜</Button>
+              <Button onClick={() => setLocation('/portal')}>我的頻道</Button>
             </div>
           </div>
         </div>

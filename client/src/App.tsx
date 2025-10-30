@@ -8,6 +8,8 @@ import Home from "./pages/Home";
 import UserProfile from "./pages/UserProfile";
 import UploadArtwork from "./pages/UploadArtwork";
 import MyArtworks from "./pages/MyArtworks";
+import MyFeed from "./pages/MyFeed";
+import Community from "./pages/Community";
 import ArtistZone from "./pages/ArtistZone";
 import Landing from "./pages/Landing";
 import CreatorPortal from "./pages/CreatorPortal";
@@ -29,6 +31,8 @@ function Router() {
       <Route path="/profile" component={UserProfile} />
       <Route path="/upload-artwork" component={UploadArtwork} />
       <Route path="/my-artworks" component={MyArtworks} />
+      <Route path="/my-feed" component={MyFeed} />
+      <Route path="/community" component={Community} />
       <Route path={"/artist-zone"} component={ArtistZone} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}

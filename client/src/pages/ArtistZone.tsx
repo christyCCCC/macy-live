@@ -1,9 +1,9 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { Clock, Flame, Gavel, Heart, TrendingUp, Users, SlidersHorizontal, ArrowUpDown } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import {
   Select,
@@ -39,6 +39,8 @@ export default function ArtistZone() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [priceRange, setPriceRange] = useState<[number, number]>([0, 50000]);
   const [showFilters, setShowFilters] = useState(false);
+  const [isFiltering, setIsFiltering] = useState(false);
+  const [displayedCount, setDisplayedCount] = useState(0);
 
   // 模擬拍賣作品數據
   const artworks: Artwork[] = [
@@ -157,6 +159,13 @@ export default function ArtistZone() {
     art.currentBid >= priceRange[0] && art.currentBid <= priceRange[1]
   );
 
+  // 觸發篩選動畫
+  useEffect(() => {
+    setIsFiltering(true);
+    const timer = setTimeout(() => setIsFiltering(false), 300);
+    return () => clearTimeout(timer);
+  }, [selectedCategory, statusFilter, priceRange, sortBy]);
+
   // 排序邏輯
   const sortedArtworks = [...filteredArtworks].sort((a, b) => {
     switch (sortBy) {
@@ -175,6 +184,26 @@ export default function ArtistZone() {
         return b.id - a.id;
     }
   });
+
+  // 動畫計數效果
+  useEffect(() => {
+    const targetCount = sortedArtworks.length;
+    if (displayedCount === targetCount) return;
+    
+    const increment = targetCount > displayedCount ? 1 : -1;
+    const timer = setInterval(() => {
+      setDisplayedCount(prev => {
+        const next = prev + increment;
+        if ((increment > 0 && next >= targetCount) || (increment < 0 && next <= targetCount)) {
+          clearInterval(timer);
+          return targetCount;
+        }
+        return next;
+      });
+    }, 30);
+    
+    return () => clearInterval(timer);
+  }, [sortedArtworks.length]);
 
   const formatTimeLeft = (endTime: Date) => {
     const diff = endTime.getTime() - Date.now();
@@ -248,20 +277,25 @@ export default function ArtistZone() {
       </section>
 
       {/* Filters & Sort Bar */}
-      <section className="border-b border-border bg-card/30">
+      <section className="border-b border-border bg-card/30 backdrop-blur-sm sticky top-16 z-40">
         <div className="container mx-auto px-4 py-4">
           {/* Category Filter */}
-          <div className="flex items-center gap-2 overflow-x-auto mb-4">
+          <div className="flex items-center gap-2 overflow-x-auto mb-4 pb-2">
             {categories.map((category) => (
-              <Button
+              <motion.div
                 key={category}
-                variant={selectedCategory === category ? "default" : "outline"}
-                size="sm"
-                onClick={() => setSelectedCategory(category)}
-                className="whitespace-nowrap"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
               >
-                {category === "all" ? "全部" : category}
-              </Button>
+                <Button
+                  variant={selectedCategory === category ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setSelectedCategory(category)}
+                  className="whitespace-nowrap"
+                >
+                  {category === "all" ? "全部" : category}
+                </Button>
+              </motion.div>
             ))}
           </div>
 
@@ -269,15 +303,17 @@ export default function ArtistZone() {
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div className="flex items-center gap-3 flex-wrap">
               {/* Toggle Filters Button */}
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setShowFilters(!showFilters)}
-                className="gap-2"
-              >
-                <SlidersHorizontal className="w-4 h-4" />
-                {showFilters ? "隱藏篩選" : "進階篩選"}
-              </Button>
+              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setShowFilters(!showFilters)}
+                  className="gap-2"
+                >
+                  <SlidersHorizontal className="w-4 h-4" />
+                  {showFilters ? "隱藏篩選" : "進階篩選"}
+                </Button>
+              </motion.div>
 
               {/* Status Filter */}
               <Select value={statusFilter} onValueChange={(value: StatusFilter) => setStatusFilter(value)}>
@@ -292,10 +328,16 @@ export default function ArtistZone() {
                 </SelectContent>
               </Select>
 
-              {/* Results Count */}
-              <span className="text-sm text-muted-foreground">
-                找到 <strong>{sortedArtworks.length}</strong> 件作品
-              </span>
+              {/* Results Count with Animation */}
+              <motion.span 
+                className="text-sm text-muted-foreground"
+                key={sortedArtworks.length}
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3 }}
+              >
+                找到 <strong className="text-primary">{displayedCount}</strong> 件作品
+              </motion.span>
             </div>
 
             {/* Sort Options */}
@@ -318,84 +360,149 @@ export default function ArtistZone() {
           </div>
 
           {/* Advanced Filters Panel */}
-          {showFilters && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              className="mt-4 p-4 border border-border rounded-lg bg-card"
-            >
-              <div className="space-y-4">
-                {/* Price Range Filter */}
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <label className="text-sm font-medium">價格區間</label>
-                    <span className="text-sm text-muted-foreground">
-                      ${priceRange[0].toLocaleString()} - ${priceRange[1].toLocaleString()}
-                    </span>
+          <AnimatePresence>
+            {showFilters && (
+              <motion.div
+                initial={{ opacity: 0, height: 0, y: -20 }}
+                animate={{ opacity: 1, height: "auto", y: 0 }}
+                exit={{ opacity: 0, height: 0, y: -20 }}
+                transition={{ duration: 0.3, ease: "easeOut" }}
+                className="mt-4 p-4 border border-border rounded-lg bg-card shadow-lg"
+              >
+                <div className="space-y-4">
+                  {/* Price Range Filter */}
+                  <div>
+                    <div className="flex items-center justify-between mb-3">
+                      <label className="text-sm font-medium">價格區間</label>
+                      <motion.span 
+                        className="text-sm font-medium text-primary"
+                        key={`${priceRange[0]}-${priceRange[1]}`}
+                        initial={{ scale: 1.2, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        transition={{ duration: 0.2 }}
+                      >
+                        ${priceRange[0].toLocaleString()} - ${priceRange[1].toLocaleString()}
+                      </motion.span>
+                    </div>
+                    <Slider
+                      min={0}
+                      max={50000}
+                      step={1000}
+                      value={priceRange}
+                      onValueChange={(value) => setPriceRange(value as [number, number])}
+                      className="w-full"
+                    />
+                    <div className="flex items-center justify-between mt-2 text-xs text-muted-foreground">
+                      <span>$0</span>
+                      <span>$50,000</span>
+                    </div>
                   </div>
-                  <Slider
-                    min={0}
-                    max={50000}
-                    step={1000}
-                    value={priceRange}
-                    onValueChange={(value) => setPriceRange(value as [number, number])}
-                    className="w-full"
-                  />
-                  <div className="flex items-center justify-between mt-2 text-xs text-muted-foreground">
-                    <span>$0</span>
-                    <span>$50,000</span>
-                  </div>
-                </div>
 
-                {/* Reset Filters */}
-                <div className="flex justify-end">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => {
-                      setSelectedCategory("all");
-                      setStatusFilter("all");
-                      setPriceRange([0, 50000]);
-                      setSortBy("newest");
-                    }}
-                  >
-                    重置所有篩選
-                  </Button>
+                  {/* Reset Filters */}
+                  <div className="flex justify-end">
+                    <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          setSelectedCategory("all");
+                          setStatusFilter("all");
+                          setPriceRange([0, 50000]);
+                          setSortBy("newest");
+                        }}
+                      >
+                        重置所有篩選
+                      </Button>
+                    </motion.div>
+                  </div>
                 </div>
-              </div>
-            </motion.div>
-          )}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </section>
 
       {/* Artworks Grid */}
       <section className="py-12">
         <div className="container mx-auto px-4">
-          {sortedArtworks.length === 0 ? (
-            <div className="text-center py-20">
-              <p className="text-xl text-muted-foreground mb-4">沒有符合條件的作品</p>
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setSelectedCategory("all");
-                  setStatusFilter("all");
-                  setPriceRange([0, 50000]);
-                }}
-              >
-                清除篩選條件
-              </Button>
-            </div>
-          ) : (
+          {/* Loading Skeleton */}
+          {isFiltering && (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {[1, 2, 3, 4, 5, 6].map((i) => (
+                <motion.div 
+                  key={i}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  className="animate-pulse"
+                >
+                  <div className="bg-card border border-border rounded-lg overflow-hidden">
+                    <div className="aspect-square bg-muted"></div>
+                    <div className="p-6 space-y-3">
+                      <div className="h-4 bg-muted rounded w-3/4"></div>
+                      <div className="h-3 bg-muted rounded w-1/2"></div>
+                      <div className="h-8 bg-muted rounded w-full mt-4"></div>
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          )}
+
+          {/* No Results */}
+          {!isFiltering && sortedArtworks.length === 0 && (
+            <motion.div 
+              className="text-center py-20"
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.5 }}
+            >
+              <motion.div
+                initial={{ y: 20 }}
+                animate={{ y: 0 }}
+                transition={{ delay: 0.2 }}
+              >
+                <div className="w-24 h-24 mx-auto mb-6 rounded-full bg-muted flex items-center justify-center">
+                  <SlidersHorizontal className="w-12 h-12 text-muted-foreground" />
+                </div>
+                <p className="text-xl text-muted-foreground mb-4">沒有符合條件的作品</p>
+                <p className="text-sm text-muted-foreground mb-6">試試調整篩選條件或清除所有篩選</p>
+              </motion.div>
+              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setSelectedCategory("all");
+                    setStatusFilter("all");
+                    setPriceRange([0, 50000]);
+                  }}
+                >
+                  清除篩選條件
+                </Button>
+              </motion.div>
+            </motion.div>
+          )}
+
+          {/* Artworks Grid */}
+          {!isFiltering && sortedArtworks.length > 0 && (
+            <motion.div 
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.3 }}
+            >
               {sortedArtworks.map((artwork, index) => (
                 <motion.div
                   key={artwork.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.1 }}
+                  initial={{ opacity: 0, y: 20, scale: 0.95 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  transition={{ 
+                    delay: index * 0.05,
+                    duration: 0.3,
+                    ease: "easeOut"
+                  }}
                 >
-                  <Card className="overflow-hidden hover:shadow-lg transition-all group">
+                  <Card className="overflow-hidden hover:shadow-xl hover:shadow-primary/20 transition-all duration-300 group border-border hover:border-primary/50">
                     <div className="relative aspect-square overflow-hidden">
                       <img 
                         src={artwork.image} 
@@ -408,13 +515,18 @@ export default function ArtistZone() {
                           熱門
                         </Badge>
                       )}
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        className="absolute top-3 right-3 bg-black/50 hover:bg-black/70 text-white"
+                      <motion.div
+                        whileHover={{ scale: 1.1 }}
+                        whileTap={{ scale: 0.9 }}
                       >
-                        <Heart className="w-4 h-4" />
-                      </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="absolute top-3 right-3 bg-black/50 hover:bg-black/70 text-white backdrop-blur-sm"
+                        >
+                          <Heart className="w-4 h-4" />
+                        </Button>
+                      </motion.div>
                     </div>
                     
                     <CardHeader>
@@ -462,17 +574,21 @@ export default function ArtistZone() {
                     </CardContent>
 
                     <CardFooter className="flex gap-2">
-                      <Button className="flex-1" variant="outline">
-                        查看詳情
-                      </Button>
-                      <Button className="flex-1">
-                        立即出價
-                      </Button>
+                      <motion.div className="flex-1" whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                        <Button className="w-full" variant="outline">
+                          查看詳情
+                        </Button>
+                      </motion.div>
+                      <motion.div className="flex-1" whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+                        <Button className="w-full">
+                          立即出價
+                        </Button>
+                      </motion.div>
                     </CardFooter>
                   </Card>
                 </motion.div>
               ))}
-            </div>
+            </motion.div>
           )}
         </div>
       </section>
@@ -491,9 +607,11 @@ export default function ArtistZone() {
             <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
               上傳您的作品,設定拍賣條件,讓全球收藏家發現您的創作價值
             </p>
-            <Button size="lg" onClick={() => setLocation("/portal")}>
-              立即加入創作者行列
-            </Button>
+            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+              <Button size="lg" onClick={() => setLocation("/portal")}>
+                立即加入創作者行列
+              </Button>
+            </motion.div>
           </motion.div>
         </div>
       </section>

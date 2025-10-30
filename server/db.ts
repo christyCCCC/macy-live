@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import bcrypt from "bcryptjs";
 import { drizzle } from "drizzle-orm/mysql2";
 import { InsertUser, users } from "../drizzle/schema";
 import { ENV } from './_core/env';
@@ -131,6 +132,81 @@ export async function updateUserOnboarding(params: {
     console.error("[Database] Failed to update user onboarding:", error);
     throw error;
   }
+}
+
+export async function registerUser(params: {
+  email: string;
+  password: string;
+  name?: string;
+}) {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+
+  // Check if email already exists
+  const existing = await db.select().from(users).where(eq(users.email, params.email)).limit(1);
+  if (existing.length > 0) {
+    throw new Error("Email already registered");
+  }
+
+  // Hash password
+  const hashedPassword = await bcrypt.hash(params.password, 10);
+
+  // Create user
+  const result = await db.insert(users).values({
+    email: params.email,
+    password: hashedPassword,
+    name: params.name || null,
+    loginMethod: "email",
+  });
+
+  // Return created user (without password)
+  const userId = Number(result[0].insertId);
+  const user = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+  
+  if (user.length === 0) {
+    throw new Error("Failed to create user");
+  }
+
+  const { password: _, ...userWithoutPassword } = user[0];
+  return userWithoutPassword;
+}
+
+export async function loginUser(params: {
+  email: string;
+  password: string;
+}) {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+
+  // Find user by email
+  const result = await db.select().from(users).where(eq(users.email, params.email)).limit(1);
+  
+  if (result.length === 0) {
+    throw new Error("Invalid email or password");
+  }
+
+  const user = result[0];
+
+  // Verify password
+  if (!user.password) {
+    throw new Error("Invalid email or password");
+  }
+
+  const isValidPassword = await bcrypt.compare(params.password, user.password);
+  if (!isValidPassword) {
+    throw new Error("Invalid email or password");
+  }
+
+  // Update last signed in
+  await db.update(users).set({ lastSignedIn: new Date() }).where(eq(users.id, user.id));
+
+  // Return user without password
+  const { password: _, ...userWithoutPassword } = user;
+  return userWithoutPassword;
 }
 
 // TODO: add feature queries here as your schema grows.

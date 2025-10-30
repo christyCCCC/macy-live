@@ -2,7 +2,7 @@ import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
-import { updateUserOnboarding } from "./db";
+import { updateUserOnboarding, registerUser, loginUser } from "./db";
 import { z } from "zod";
 
 export const appRouter = router({
@@ -10,6 +10,39 @@ export const appRouter = router({
   system: systemRouter,
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
+    register: publicProcedure
+      .input(
+        z.object({
+          email: z.string().email(),
+          password: z.string().min(6),
+          name: z.string().optional(),
+        })
+      )
+      .mutation(async ({ ctx, input }) => {
+        try {
+          const user = await registerUser(input);
+          // TODO: Create session for the user
+          return { success: true, user };
+        } catch (error: any) {
+          throw new Error(error.message || "Registration failed");
+        }
+      }),
+    login: publicProcedure
+      .input(
+        z.object({
+          email: z.string().email(),
+          password: z.string(),
+        })
+      )
+      .mutation(async ({ ctx, input }) => {
+        try {
+          const user = await loginUser(input);
+          // TODO: Create session for the user
+          return { success: true, user };
+        } catch (error: any) {
+          throw new Error(error.message || "Login failed");
+        }
+      }),
     logout: publicProcedure.mutation(({ ctx }) => {
       const cookieOptions = getSessionCookieOptions(ctx.req);
       ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });

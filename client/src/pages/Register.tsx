@@ -1,14 +1,25 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { motion } from "framer-motion";
-import { UserPlus, ArrowLeft, Sparkles } from "lucide-react";
+import { UserPlus, ArrowLeft, Mail, Lock, User } from "lucide-react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/_core/hooks/useAuth";
-import { getLoginUrl } from "@/const";
+import { trpc } from "@/lib/trpc";
+import { useState } from "react";
+import { toast } from "sonner";
 
 export default function Register() {
   const [, setLocation] = useLocation();
-  const { login, user } = useAuth();
+  const { user } = useAuth();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [name, setName] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+
+  const registerMutation = trpc.auth.register.useMutation();
 
   // If already logged in, redirect to portal
   if (user) {
@@ -16,10 +27,40 @@ export default function Register() {
     return null;
   }
 
-  const handleOAuthLogin = () => {
-    // Store redirect path for after OAuth
-    sessionStorage.setItem("postLoginRedirect", "/onboarding");
-    window.location.href = getLoginUrl();
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    // Validation
+    if (!email || !password || !confirmPassword) {
+      toast.error("請填寫所有必填欄位");
+      return;
+    }
+
+    if (password.length < 6) {
+      toast.error("密碼長度至少需要 6 個字元");
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      toast.error("密碼與確認密碼不符");
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      await registerMutation.mutateAsync({
+        email,
+        password,
+        name: name || undefined,
+      });
+      
+      toast.success("註冊成功!請登入");
+      setLocation("/login");
+    } catch (error: any) {
+      toast.error(error.message || "註冊失敗,請稍後再試");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -53,54 +94,99 @@ export default function Register() {
             </div>
             <CardTitle className="text-3xl">加入 MACY LIVE</CardTitle>
             <CardDescription>
-              開始您的藝術創作之旅
+              創建您的帳號,開始藝術創作之旅
             </CardDescription>
           </CardHeader>
 
           <CardContent>
-            <div className="space-y-6">
-              {/* Welcome Message */}
-              <div className="text-center space-y-2 py-4">
-                <p className="text-muted-foreground">
-                  使用 Manus 帳號快速註冊,開始您的藝術創作之旅
-                </p>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              {/* Name */}
+              <div className="space-y-2">
+                <Label htmlFor="name">
+                  <User className="w-4 h-4 inline mr-2" />
+                  姓名 (選填)
+                </Label>
+                <Input
+                  id="name"
+                  type="text"
+                  placeholder="請輸入您的姓名"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  disabled={isLoading}
+                />
               </div>
 
-              {/* OAuth Login Button */}
+              {/* Email */}
+              <div className="space-y-2">
+                <Label htmlFor="email">
+                  <Mail className="w-4 h-4 inline mr-2" />
+                  Email <span className="text-destructive">*</span>
+                </Label>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="請輸入您的 Email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  disabled={isLoading}
+                />
+              </div>
+
+              {/* Password */}
+              <div className="space-y-2">
+                <Label htmlFor="password">
+                  <Lock className="w-4 h-4 inline mr-2" />
+                  密碼 <span className="text-destructive">*</span>
+                </Label>
+                <Input
+                  id="password"
+                  type="password"
+                  placeholder="至少 6 個字元"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  minLength={6}
+                  disabled={isLoading}
+                />
+              </div>
+
+              {/* Confirm Password */}
+              <div className="space-y-2">
+                <Label htmlFor="confirmPassword">
+                  <Lock className="w-4 h-4 inline mr-2" />
+                  確認密碼 <span className="text-destructive">*</span>
+                </Label>
+                <Input
+                  id="confirmPassword"
+                  type="password"
+                  placeholder="再次輸入密碼"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  required
+                  disabled={isLoading}
+                />
+              </div>
+
+              {/* Submit Button */}
               <Button
-                onClick={handleOAuthLogin}
+                type="submit"
                 className="w-full bg-gradient-to-r from-primary via-purple-500 to-orange-500 hover:opacity-90 transition-opacity"
                 size="lg"
+                disabled={isLoading}
               >
-                <Sparkles className="w-5 h-5 mr-2" />
-                使用 Manus 帳號註冊
+                {isLoading ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin mr-2" />
+                    註冊中...
+                  </>
+                ) : (
+                  <>
+                    <UserPlus className="w-5 h-5 mr-2" />
+                    立即註冊
+                  </>
+                )}
               </Button>
-
-              {/* Features */}
-              <div className="space-y-3 pt-6">
-                <h3 className="text-sm font-semibold text-center">註冊後您可以:</h3>
-                <div className="grid gap-3">
-                  {[
-                    { icon: "🎨", text: "上傳並展示您的藝術作品" },
-                    { icon: "💰", text: "參與作品拍賣競標" },
-                    { icon: "📺", text: "開啟直播與粉絲互動" },
-                    { icon: "🏆", text: "參加創作比賽贏取獎金" },
-                    { icon: "💬", text: "加入藝術家社群交流" },
-                    { icon: "📊", text: "追蹤收益和數據分析" },
-                  ].map((feature, index) => (
-                    <motion.div
-                      key={index}
-                      initial={{ opacity: 0, x: -20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: index * 0.1 }}
-                      className="flex items-center space-x-3 p-3 rounded-lg bg-background/50 border border-primary/10"
-                    >
-                      <span className="text-2xl">{feature.icon}</span>
-                      <span className="text-sm text-muted-foreground">{feature.text}</span>
-                    </motion.div>
-                  ))}
-                </div>
-              </div>
 
               {/* Login Link */}
               <div className="text-center text-sm text-muted-foreground pt-4">
@@ -113,13 +199,13 @@ export default function Register() {
                   立即登入
                 </button>
               </div>
-            </div>
+            </form>
           </CardContent>
         </Card>
 
         {/* Footer */}
         <p className="text-center text-xs text-muted-foreground mt-6">
-          使用 Manus OAuth 登入即表示您同意我們的服務條款與隱私政策
+          註冊即表示您同意我們的服務條款與隱私政策
         </p>
       </motion.div>
     </div>

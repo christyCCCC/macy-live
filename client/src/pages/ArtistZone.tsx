@@ -2,9 +2,17 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
-import { Clock, Flame, Gavel, Heart, TrendingUp, Users } from "lucide-react";
+import { Clock, Flame, Gavel, Heart, TrendingUp, Users, SlidersHorizontal, ArrowUpDown } from "lucide-react";
 import { useState } from "react";
 import { useLocation } from "wouter";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Slider } from "@/components/ui/slider";
 
 interface Artwork {
   id: number;
@@ -21,9 +29,16 @@ interface Artwork {
   isHot: boolean;
 }
 
+type SortOption = "newest" | "ending_soon" | "price_high" | "price_low" | "popular" | "most_bids";
+type StatusFilter = "all" | "active" | "ending_soon" | "hot";
+
 export default function ArtistZone() {
   const [, setLocation] = useLocation();
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [sortBy, setSortBy] = useState<SortOption>("newest");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [priceRange, setPriceRange] = useState<[number, number]>([0, 50000]);
+  const [showFilters, setShowFilters] = useState(false);
 
   // 模擬拍賣作品數據
   const artworks: Artwork[] = [
@@ -63,7 +78,7 @@ export default function ArtistZone() {
       image: "https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?w=800",
       currentBid: 22000,
       minBid: 1000,
-      endTime: new Date(Date.now() + 1 * 60 * 60 * 1000),
+      endTime: new Date(Date.now() + 0.5 * 60 * 60 * 1000),
       bids: 45,
       likes: 234,
       category: "3D藝術",
@@ -115,9 +130,51 @@ export default function ArtistZone() {
 
   const categories = ["all", "數位藝術", "抽象畫", "3D藝術", "攝影", "NFT", "傳統藝術"];
 
-  const filteredArtworks = selectedCategory === "all" 
-    ? artworks 
-    : artworks.filter(art => art.category === selectedCategory);
+  // 篩選邏輯
+  let filteredArtworks = artworks;
+
+  // 分類篩選
+  if (selectedCategory !== "all") {
+    filteredArtworks = filteredArtworks.filter(art => art.category === selectedCategory);
+  }
+
+  // 狀態篩選
+  if (statusFilter === "hot") {
+    filteredArtworks = filteredArtworks.filter(art => art.isHot);
+  } else if (statusFilter === "ending_soon") {
+    const oneHour = 60 * 60 * 1000;
+    filteredArtworks = filteredArtworks.filter(art => 
+      art.endTime.getTime() - Date.now() < oneHour
+    );
+  } else if (statusFilter === "active") {
+    filteredArtworks = filteredArtworks.filter(art => 
+      art.endTime.getTime() > Date.now()
+    );
+  }
+
+  // 價格區間篩選
+  filteredArtworks = filteredArtworks.filter(art => 
+    art.currentBid >= priceRange[0] && art.currentBid <= priceRange[1]
+  );
+
+  // 排序邏輯
+  const sortedArtworks = [...filteredArtworks].sort((a, b) => {
+    switch (sortBy) {
+      case "price_high":
+        return b.currentBid - a.currentBid;
+      case "price_low":
+        return a.currentBid - b.currentBid;
+      case "ending_soon":
+        return a.endTime.getTime() - b.endTime.getTime();
+      case "popular":
+        return b.likes - a.likes;
+      case "most_bids":
+        return b.bids - a.bids;
+      case "newest":
+      default:
+        return b.id - a.id;
+    }
+  });
 
   const formatTimeLeft = (endTime: Date) => {
     const diff = endTime.getTime() - Date.now();
@@ -190,10 +247,11 @@ export default function ArtistZone() {
         </div>
       </section>
 
-      {/* Category Filter */}
+      {/* Filters & Sort Bar */}
       <section className="border-b border-border bg-card/30">
         <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center gap-2 overflow-x-auto">
+          {/* Category Filter */}
+          <div className="flex items-center gap-2 overflow-x-auto mb-4">
             {categories.map((category) => (
               <Button
                 key={category}
@@ -206,98 +264,216 @@ export default function ArtistZone() {
               </Button>
             ))}
           </div>
+
+          {/* Advanced Filters & Sort */}
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div className="flex items-center gap-3 flex-wrap">
+              {/* Toggle Filters Button */}
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowFilters(!showFilters)}
+                className="gap-2"
+              >
+                <SlidersHorizontal className="w-4 h-4" />
+                {showFilters ? "隱藏篩選" : "進階篩選"}
+              </Button>
+
+              {/* Status Filter */}
+              <Select value={statusFilter} onValueChange={(value: StatusFilter) => setStatusFilter(value)}>
+                <SelectTrigger className="w-[140px] h-9">
+                  <SelectValue placeholder="狀態" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">全部狀態</SelectItem>
+                  <SelectItem value="active">進行中</SelectItem>
+                  <SelectItem value="ending_soon">即將結束</SelectItem>
+                  <SelectItem value="hot">熱門</SelectItem>
+                </SelectContent>
+              </Select>
+
+              {/* Results Count */}
+              <span className="text-sm text-muted-foreground">
+                找到 <strong>{sortedArtworks.length}</strong> 件作品
+              </span>
+            </div>
+
+            {/* Sort Options */}
+            <div className="flex items-center gap-2">
+              <ArrowUpDown className="w-4 h-4 text-muted-foreground" />
+              <Select value={sortBy} onValueChange={(value: SortOption) => setSortBy(value)}>
+                <SelectTrigger className="w-[160px] h-9">
+                  <SelectValue placeholder="排序方式" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="newest">最新上架</SelectItem>
+                  <SelectItem value="ending_soon">即將結束</SelectItem>
+                  <SelectItem value="price_high">價格高到低</SelectItem>
+                  <SelectItem value="price_low">價格低到高</SelectItem>
+                  <SelectItem value="popular">最多喜歡</SelectItem>
+                  <SelectItem value="most_bids">最多出價</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          {/* Advanced Filters Panel */}
+          {showFilters && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              className="mt-4 p-4 border border-border rounded-lg bg-card"
+            >
+              <div className="space-y-4">
+                {/* Price Range Filter */}
+                <div>
+                  <div className="flex items-center justify-between mb-3">
+                    <label className="text-sm font-medium">價格區間</label>
+                    <span className="text-sm text-muted-foreground">
+                      ${priceRange[0].toLocaleString()} - ${priceRange[1].toLocaleString()}
+                    </span>
+                  </div>
+                  <Slider
+                    min={0}
+                    max={50000}
+                    step={1000}
+                    value={priceRange}
+                    onValueChange={(value) => setPriceRange(value as [number, number])}
+                    className="w-full"
+                  />
+                  <div className="flex items-center justify-between mt-2 text-xs text-muted-foreground">
+                    <span>$0</span>
+                    <span>$50,000</span>
+                  </div>
+                </div>
+
+                {/* Reset Filters */}
+                <div className="flex justify-end">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setSelectedCategory("all");
+                      setStatusFilter("all");
+                      setPriceRange([0, 50000]);
+                      setSortBy("newest");
+                    }}
+                  >
+                    重置所有篩選
+                  </Button>
+                </div>
+              </div>
+            </motion.div>
+          )}
         </div>
       </section>
 
       {/* Artworks Grid */}
       <section className="py-12">
         <div className="container mx-auto px-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredArtworks.map((artwork, index) => (
-              <motion.div
-                key={artwork.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.1 }}
+          {sortedArtworks.length === 0 ? (
+            <div className="text-center py-20">
+              <p className="text-xl text-muted-foreground mb-4">沒有符合條件的作品</p>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setSelectedCategory("all");
+                  setStatusFilter("all");
+                  setPriceRange([0, 50000]);
+                }}
               >
-                <Card className="overflow-hidden hover:shadow-lg transition-all group">
-                  <div className="relative aspect-square overflow-hidden">
-                    <img 
-                      src={artwork.image} 
-                      alt={artwork.title}
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
-                    />
-                    {artwork.isHot && (
-                      <Badge className="absolute top-3 left-3 bg-red-500 text-white border-0">
-                        <Flame className="w-3 h-3 mr-1" />
-                        熱門
+                清除篩選條件
+              </Button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {sortedArtworks.map((artwork, index) => (
+                <motion.div
+                  key={artwork.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.1 }}
+                >
+                  <Card className="overflow-hidden hover:shadow-lg transition-all group">
+                    <div className="relative aspect-square overflow-hidden">
+                      <img 
+                        src={artwork.image} 
+                        alt={artwork.title}
+                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                      />
+                      {artwork.isHot && (
+                        <Badge className="absolute top-3 left-3 bg-red-500 text-white border-0">
+                          <Flame className="w-3 h-3 mr-1" />
+                          熱門
+                        </Badge>
+                      )}
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="absolute top-3 right-3 bg-black/50 hover:bg-black/70 text-white"
+                      >
+                        <Heart className="w-4 h-4" />
+                      </Button>
+                    </div>
+                    
+                    <CardHeader>
+                      <div className="flex items-center gap-3 mb-2">
+                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-purple-500 flex items-center justify-center text-sm font-bold">
+                          {artwork.artistAvatar}
+                        </div>
+                        <div>
+                          <CardTitle className="text-lg">{artwork.title}</CardTitle>
+                          <CardDescription>{artwork.artist}</CardDescription>
+                        </div>
+                      </div>
+                      <Badge variant="outline" className="w-fit">
+                        {artwork.category}
                       </Badge>
-                    )}
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="absolute top-3 right-3 bg-black/50 hover:bg-black/70 text-white"
-                    >
-                      <Heart className="w-4 h-4" />
-                    </Button>
-                  </div>
-                  
-                  <CardHeader>
-                    <div className="flex items-center gap-3 mb-2">
-                      <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-purple-500 flex items-center justify-center text-sm font-bold">
-                        {artwork.artistAvatar}
-                      </div>
-                      <div>
-                        <CardTitle className="text-lg">{artwork.title}</CardTitle>
-                        <CardDescription>{artwork.artist}</CardDescription>
-                      </div>
-                    </div>
-                    <Badge variant="outline" className="w-fit">
-                      {artwork.category}
-                    </Badge>
-                  </CardHeader>
+                    </CardHeader>
 
-                  <CardContent>
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm text-muted-foreground">當前出價</span>
-                        <span className="text-2xl font-bold text-primary">
-                          ${artwork.currentBid.toLocaleString()}
-                        </span>
+                    <CardContent>
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm text-muted-foreground">當前出價</span>
+                          <span className="text-2xl font-bold text-primary">
+                            ${artwork.currentBid.toLocaleString()}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="text-muted-foreground">最低加價</span>
+                          <span className="font-medium">${artwork.minBid}</span>
+                        </div>
+                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                          <Clock className="w-4 h-4" />
+                          <span>{formatTimeLeft(artwork.endTime)} 後結束</span>
+                        </div>
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="flex items-center gap-1">
+                            <Gavel className="w-4 h-4" />
+                            {artwork.bids} 次出價
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <Heart className="w-4 h-4" />
+                            {artwork.likes} 人喜歡
+                          </span>
+                        </div>
                       </div>
-                      <div className="flex items-center justify-between text-sm">
-                        <span className="text-muted-foreground">最低加價</span>
-                        <span className="font-medium">${artwork.minBid}</span>
-                      </div>
-                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <Clock className="w-4 h-4" />
-                        <span>{formatTimeLeft(artwork.endTime)} 後結束</span>
-                      </div>
-                      <div className="flex items-center justify-between text-sm">
-                        <span className="flex items-center gap-1">
-                          <Gavel className="w-4 h-4" />
-                          {artwork.bids} 次出價
-                        </span>
-                        <span className="flex items-center gap-1">
-                          <Heart className="w-4 h-4" />
-                          {artwork.likes} 人喜歡
-                        </span>
-                      </div>
-                    </div>
-                  </CardContent>
+                    </CardContent>
 
-                  <CardFooter className="flex gap-2">
-                    <Button className="flex-1" variant="outline">
-                      查看詳情
-                    </Button>
-                    <Button className="flex-1">
-                      立即出價
-                    </Button>
-                  </CardFooter>
-                </Card>
-              </motion.div>
-            ))}
-          </div>
+                    <CardFooter className="flex gap-2">
+                      <Button className="flex-1" variant="outline">
+                        查看詳情
+                      </Button>
+                      <Button className="flex-1">
+                        立即出價
+                      </Button>
+                    </CardFooter>
+                  </Card>
+                </motion.div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 

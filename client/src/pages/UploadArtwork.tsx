@@ -78,10 +78,29 @@ export default function UploadArtwork() {
     }
 
     // 模擬上傳
-    toast.success(isDraft ? "作品已儲存為草稿" : "作品已成功上架!");
+    if (isDraft) {
+      toast.success("✅ 草稿儲存成功!", {
+        description: `「${formData.title}」已儲存為草稿，您可以在「我的作品」中繼續編輯或上架。`,
+        action: {
+          label: "查看我的作品",
+          onClick: () => setLocation("/my-artworks"),
+        },
+        duration: 5000,
+      });
+    } else {
+      toast.success("🎉 作品上架成功!", {
+        description: `「${formData.title}」已成功發布到藝術家專區，現在全球收藏家都可以看到您的作品了！`,
+        action: {
+          label: "前往藝術家專區",
+          onClick: () => setLocation("/artist-zone"),
+        },
+        duration: 5000,
+      });
+    }
+    
     setTimeout(() => {
       setLocation("/my-artworks");
-    }, 1500);
+    }, 2000);
   };
 
   const formatPreviewPrice = (value: string) => {

@@ -3,7 +3,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { motion } from "framer-motion";
-import { Plus, Edit, Trash2, Eye, EyeOff, TrendingUp, Clock, Gavel, Heart, BarChart3, LineChart } from "lucide-react";
+import { Plus, Edit, Trash2, Eye, EyeOff, TrendingUp, Clock, Gavel, Heart, BarChart3, LineChart, Download } from "lucide-react";
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
@@ -123,6 +123,22 @@ export default function MyArtworks() {
     { name: "攝影作品", value: 20, color: "#FF9C33" },
     { name: "其他", value: 20, color: "#B8B8B8" },
   ];
+
+  const exportToCSV = (data: any[], filename: string) => {
+    const headers = Object.keys(data[0]).join(",");
+    const rows = data.map(row => Object.values(row).join(",")).join("\n");
+    const csv = `${headers}\n${rows}`;
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    link.setAttribute("href", url);
+    link.setAttribute("download", filename);
+    link.style.visibility = "hidden";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    toast.success(`${filename} 已成功匯出!`);
+  };
 
   const renderArtworkCard = (artwork: Artwork) => (
     <motion.div
@@ -329,11 +345,23 @@ export default function MyArtworks() {
             {/* Revenue Trend Chart */}
             <Card className="bg-background/40 backdrop-blur-sm border-primary/10">
               <CardHeader>
-                <div className="flex items-center gap-2">
-                  <LineChart className="w-5 h-5 text-primary" />
-                  <CardTitle>收益趋勢</CardTitle>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <LineChart className="w-5 h-5 text-primary" />
+                      <CardTitle>收益趋勢</CardTitle>
+                    </div>
+                    <CardDescription>最近 6 個月的收益變化</CardDescription>
+                  </div>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => exportToCSV(revenueData, "收益趋勢.csv")}
+                  >
+                    <Download className="w-4 h-4 mr-2" />
+                    匯出 CSV
+                  </Button>
                 </div>
-                <CardDescription>最近 6 個月的收益變化</CardDescription>
               </CardHeader>
               <CardContent>
                 <ResponsiveContainer width="100%" height={250}>
@@ -364,11 +392,23 @@ export default function MyArtworks() {
             {/* Bids Activity Chart */}
             <Card className="bg-background/40 backdrop-blur-sm border-secondary/10">
               <CardHeader>
-                <div className="flex items-center gap-2">
-                  <BarChart3 className="w-5 h-5 text-secondary" />
-                  <CardTitle>出價活動</CardTitle>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <BarChart3 className="w-5 h-5 text-secondary" />
+                      <CardTitle>出價活動</CardTitle>
+                    </div>
+                    <CardDescription>本週每日出價次數</CardDescription>
+                  </div>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => exportToCSV(bidsData, "出價活動.csv")}
+                  >
+                    <Download className="w-4 h-4 mr-2" />
+                    匯出 CSV
+                  </Button>
                 </div>
-                <CardDescription>本週每日出價次數</CardDescription>
               </CardHeader>
               <CardContent>
                 <ResponsiveContainer width="100%" height={250}>

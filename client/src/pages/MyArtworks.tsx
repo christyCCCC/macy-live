@@ -199,9 +199,9 @@ export default function MyArtworks() {
   );
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-black">
       {/* Header */}
-      <header className="border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-50">
+      <header className="border-b border-primary/20 bg-black/60 backdrop-blur-md sticky top-0 z-50 shadow-lg shadow-primary/10">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
           <motion.h1 
             initial={{ opacity: 0, x: -20 }}
@@ -241,7 +241,8 @@ export default function MyArtworks() {
           </div>
 
           {/* Stats Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+          <div className="bg-gradient-to-r from-primary/10 via-secondary/10 to-accent/10 rounded-2xl p-8 mb-8 border border-primary/20">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
             <Card>
               <CardHeader className="pb-3">
                 <CardDescription>總作品數</CardDescription>
@@ -293,8 +294,10 @@ export default function MyArtworks() {
               </CardContent>
             </Card>
           </div>
+          </div>
 
           {/* Artworks Tabs */}
+          <div className="bg-background/30 backdrop-blur-sm rounded-2xl p-6 border border-border/30">
           <Tabs defaultValue="all" className="space-y-6">
             <TabsList>
               <TabsTrigger value="all">
@@ -363,6 +366,7 @@ export default function MyArtworks() {
               )}
             </TabsContent>
           </Tabs>
+          </div>
         </motion.div>
       </div>
     </div>

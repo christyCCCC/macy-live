@@ -1,8 +1,8 @@
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
-import { Sparkles, TrendingUp, Users, Zap, Play, Star } from "lucide-react";
+import { Sparkles, TrendingUp, Users, Zap, Play, Star, Award, Calendar, Gavel, Trophy } from "lucide-react";
 import { useLocation } from "wouter";
 
 
@@ -181,6 +181,152 @@ export default function Landing() {
             </div>
           </Card>
         </motion.div>
+      </section>
+
+      {/* Events & Competitions Section */}
+      <section className="py-24 bg-gradient-to-br from-purple-500/10 to-primary/10">
+        <div className="container">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-16"
+          >
+            <Badge className="mb-4 bg-primary/20 text-primary border-primary/30">
+              <Trophy className="w-4 h-4 mr-2 inline" />
+              活動與比賽
+            </Badge>
+            <h2 className="text-4xl md:text-5xl font-bold mb-4">
+              參與創作 <span className="text-primary">贏取獎勵</span>
+            </h2>
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+              加入我們的創作比賽,展示您的才華,獲得豐厚獎金和曝光機會
+            </p>
+          </motion.div>
+
+          <div className="grid md:grid-cols-3 gap-8">
+            {/* Active Competition 1 */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.1 }}
+            >
+              <Card className="overflow-hidden hover:shadow-lg transition-all">
+                <div className="relative h-48 overflow-hidden">
+                  <img 
+                    src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800" 
+                    alt="數位藝術大賽"
+                    className="w-full h-full object-cover"
+                  />
+                  <Badge className="absolute top-3 left-3 bg-red-500 text-white border-0">
+                    進行中
+                  </Badge>
+                </div>
+                <CardHeader>
+                  <CardTitle className="text-xl">數位藝術大賽 2025</CardTitle>
+                  <CardDescription>展現您的數位創作才華</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="flex items-center gap-2 text-sm">
+                    <Award className="w-4 h-4 text-primary" />
+                    <span>總獎金: <strong className="text-primary">$50,000</strong></span>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Calendar className="w-4 h-4" />
+                    <span>截止: 2025/12/31</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Users className="w-4 h-4" />
+                    <span>456 人參賽</span>
+                  </div>
+                </CardContent>
+                <CardFooter>
+                  <Button className="w-full">立即報名</Button>
+                </CardFooter>
+              </Card>
+            </motion.div>
+
+            {/* Active Competition 2 */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.2 }}
+            >
+              <Card className="overflow-hidden hover:shadow-lg transition-all">
+                <div className="relative h-48 overflow-hidden">
+                  <img 
+                    src="https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?w=800" 
+                    alt="NFT 創作挑戰"
+                    className="w-full h-full object-cover"
+                  />
+                  <Badge className="absolute top-3 left-3 bg-green-500 text-white border-0">
+                    即將開始
+                  </Badge>
+                </div>
+                <CardHeader>
+                  <CardTitle className="text-xl">NFT 創作挑戰</CardTitle>
+                  <CardDescription>打造下一個爆款 NFT 系列</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="flex items-center gap-2 text-sm">
+                    <Award className="w-4 h-4 text-primary" />
+                    <span>總獎金: <strong className="text-primary">$30,000</strong></span>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Calendar className="w-4 h-4" />
+                    <span>開始: 2025/11/15</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Users className="w-4 h-4" />
+                    <span>234 人關注</span>
+                  </div>
+                </CardContent>
+                <CardFooter>
+                  <Button variant="outline" className="w-full">設定提醒</Button>
+                </CardFooter>
+              </Card>
+            </motion.div>
+
+            {/* Artist Zone CTA */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.3 }}
+            >
+              <Card className="overflow-hidden hover:shadow-lg transition-all bg-gradient-to-br from-primary/20 to-purple-500/20 border-primary/30">
+                <div className="relative h-48 overflow-hidden flex items-center justify-center">
+                  <Gavel className="w-24 h-24 text-primary/30" />
+                </div>
+                <CardHeader>
+                  <CardTitle className="text-xl">藝術品拍賣專區</CardTitle>
+                  <CardDescription>競標收藏獨特創作</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="flex items-center gap-2 text-sm">
+                    <Gavel className="w-4 h-4 text-primary" />
+                    <span><strong>1,234</strong> 件作品競標中</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm">
+                    <TrendingUp className="w-4 h-4 text-primary" />
+                    <span><strong>$2.5M</strong> 總交易額</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-sm">
+                    <Users className="w-4 h-4 text-primary" />
+                    <span><strong>5,678</strong> 位活躍收藏家</span>
+                  </div>
+                </CardContent>
+                <CardFooter>
+                  <Button className="w-full" onClick={() => setLocation("/artist-zone")}>
+                    前往藝術家專區
+                  </Button>
+                </CardFooter>
+              </Card>
+            </motion.div>
+          </div>
+        </div>
       </section>
 
       {/* Footer */}

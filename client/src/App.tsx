@@ -6,6 +6,7 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 import UserProfile from "./pages/UserProfile";
+import ArtistZone from "./pages/ArtistZone";
 import Landing from "./pages/Landing";
 import CreatorPortal from "./pages/CreatorPortal";
 import LiveRoom from "./pages/LiveRoom";
@@ -24,6 +25,7 @@ function Router() {
       <Route path={"/explore"} component={Explore} />
       <Route path={"/ranking"} component={Ranking} />
       <Route path={"/profile"} component={UserProfile} />
+      <Route path={"/artist-zone"} component={ArtistZone} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

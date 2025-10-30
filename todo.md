@@ -253,3 +253,4 @@
 - [x] 資料庫 schema 擴展 (userType, interests, bio, avatar, onboardingCompleted)
 - [x] tRPC API 實作 (onboarding.updateProfile)
 - [x] OAuth 登入後自動導向引導頁面
+- [x] 創建無需登入的預覽頁面 (/onboarding-preview)

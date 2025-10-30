@@ -10,6 +10,7 @@ import AccountSettings from "@/pages/AccountSettings";
 import NotificationSettings from "@/pages/NotificationSettings";
 import Register from "@/pages/Register";
 import Onboarding from "@/pages/Onboarding";
+import OnboardingPreview from "@/pages/OnboardingPreview";
 import UploadArtwork from "./pages/UploadArtwork";
 import MyArtworks from "./pages/MyArtworks";
 import MyFeed from "./pages/MyFeed";
@@ -38,6 +39,7 @@ function Router() {
       <Route path="/notifications" component={NotificationSettings} />
       <Route path="/register" component={Register} />
       <Route path="/onboarding" component={Onboarding} />
+      <Route path="/onboarding-preview" component={OnboardingPreview} />
       <Route path="/upload-artwork" component={UploadArtwork} />
       <Route path="/my-artworks" component={MyArtworks} />
       <Route path="/my-feed" component={MyFeed} />

@@ -7,7 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   Upload, Image as ImageIcon, X, Heart, MessageCircle, Share2, 
-  Send, TrendingUp, Clock, Eye, Sparkles
+  Send, TrendingUp, Clock, Eye, Sparkles, FolderOpen
 } from "lucide-react";
 import { useState } from "react";
 import { useLocation } from "wouter";
@@ -212,6 +212,14 @@ export default function MyFeed() {
                     >
                       <Upload className="w-4 h-4 mr-2" />
                       上傳作品
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => setLocation("/my-artworks")}
+                    >
+                      <FolderOpen className="w-4 h-4 mr-2" />
+                      作品管理
                     </Button>
                   </div>
                   <Button onClick={handlePost}>

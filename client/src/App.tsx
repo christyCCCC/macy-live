@@ -9,6 +9,7 @@ import UserProfile from "./pages/UserProfile";
 import AccountSettings from "@/pages/AccountSettings";
 import NotificationSettings from "@/pages/NotificationSettings";
 import Register from "@/pages/Register";
+import Onboarding from "@/pages/Onboarding";
 import UploadArtwork from "./pages/UploadArtwork";
 import MyArtworks from "./pages/MyArtworks";
 import MyFeed from "./pages/MyFeed";
@@ -20,6 +21,7 @@ import LiveRoom from "./pages/LiveRoom";
 import CreatorProfile from "./pages/CreatorProfile";
 import Explore from "./pages/Explore";
 import Ranking from "./pages/Ranking";
+import { OnboardingRedirect } from "./components/OnboardingRedirect";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -35,6 +37,7 @@ function Router() {
       <Route path="/settings" component={AccountSettings} />
       <Route path="/notifications" component={NotificationSettings} />
       <Route path="/register" component={Register} />
+      <Route path="/onboarding" component={Onboarding} />
       <Route path="/upload-artwork" component={UploadArtwork} />
       <Route path="/my-artworks" component={MyArtworks} />
       <Route path="/my-feed" component={MyFeed} />
@@ -61,6 +64,7 @@ function App() {
       >
         <TooltipProvider>
           <Toaster />
+          <OnboardingRedirect />
           <Router />
         </TooltipProvider>
       </ThemeProvider>

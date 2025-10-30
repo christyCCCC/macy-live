@@ -89,4 +89,48 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
+export async function updateUserOnboarding(params: {
+  userId: number;
+  userType?: "creator" | "collector" | "viewer";
+  interests?: string[];
+  bio?: string;
+  avatar?: string;
+  onboardingCompleted?: boolean;
+}) {
+  const db = await getDb();
+  if (!db) {
+    console.warn("[Database] Cannot update user onboarding: database not available");
+    return undefined;
+  }
+
+  const updateData: Record<string, unknown> = {};
+
+  if (params.userType !== undefined) {
+    updateData.userType = params.userType;
+  }
+  if (params.interests !== undefined) {
+    updateData.interests = JSON.stringify(params.interests);
+  }
+  if (params.bio !== undefined) {
+    updateData.bio = params.bio;
+  }
+  if (params.avatar !== undefined) {
+    updateData.avatar = params.avatar;
+  }
+  if (params.onboardingCompleted !== undefined) {
+    updateData.onboardingCompleted = params.onboardingCompleted ? 1 : 0;
+  }
+
+  try {
+    await db.update(users).set(updateData).where(eq(users.id, params.userId));
+    
+    // Return updated user
+    const result = await db.select().from(users).where(eq(users.id, params.userId)).limit(1);
+    return result.length > 0 ? result[0] : undefined;
+  } catch (error) {
+    console.error("[Database] Failed to update user onboarding:", error);
+    throw error;
+  }
+}
+
 // TODO: add feature queries here as your schema grows.

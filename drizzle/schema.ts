@@ -17,6 +17,14 @@ export const users = mysqlTable("users", {
   email: varchar("email", { length: 320 }),
   loginMethod: varchar("loginMethod", { length: 64 }),
   role: mysqlEnum("role", ["user", "admin"]).default("user").notNull(),
+  
+  // Onboarding fields
+  onboardingCompleted: int("onboardingCompleted").default(0).notNull(), // 0 = not completed, 1 = completed
+  userType: mysqlEnum("userType", ["creator", "collector", "viewer"]),
+  interests: text("interests"), // JSON array of selected art categories
+  bio: text("bio"),
+  avatar: text("avatar"), // URL to avatar image
+  
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),

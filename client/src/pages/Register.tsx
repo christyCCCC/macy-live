@@ -17,6 +17,8 @@ export default function Register() {
   }
 
   const handleOAuthLogin = () => {
+    // Store redirect path for after OAuth
+    sessionStorage.setItem("postLoginRedirect", "/onboarding");
     window.location.href = getLoginUrl();
   };
 

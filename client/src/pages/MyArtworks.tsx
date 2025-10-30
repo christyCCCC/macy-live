@@ -3,10 +3,11 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { motion } from "framer-motion";
-import { Plus, Edit, Trash2, Eye, EyeOff, TrendingUp, Clock, Gavel, Heart } from "lucide-react";
+import { Plus, Edit, Trash2, Eye, EyeOff, TrendingUp, Clock, Gavel, Heart, BarChart3, LineChart } from "lucide-react";
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
+import { LineChart as RechartsLine, Line, BarChart as RechartsBar, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
 
 interface Artwork {
   id: number;
@@ -95,6 +96,33 @@ export default function MyArtworks() {
   const totalRevenue = endedArtworks.reduce((sum, art) => sum + art.currentBid, 0);
   const totalBids = activeArtworks.reduce((sum, art) => sum + art.bids, 0);
   const totalLikes = artworks.reduce((sum, art) => sum + art.likes, 0);
+
+  // Chart data
+  const revenueData = [
+    { month: "1月", revenue: 12000 },
+    { month: "2月", revenue: 19000 },
+    { month: "3月", revenue: 15000 },
+    { month: "4月", revenue: 25000 },
+    { month: "5月", revenue: 22000 },
+    { month: "6月", revenue: totalRevenue },
+  ];
+
+  const bidsData = [
+    { day: "週一", bids: 12 },
+    { day: "週二", bids: 19 },
+    { day: "週三", bids: 15 },
+    { day: "週四", bids: 25 },
+    { day: "週五", bids: 22 },
+    { day: "週六", bids: 30 },
+    { day: "週日", bids: totalBids },
+  ];
+
+  const categoryData = [
+    { name: "數位藝術", value: 35, color: "#00FFFF" },
+    { name: "抽象畫", value: 25, color: "#C67EFF" },
+    { name: "攝影作品", value: 20, color: "#FF9C33" },
+    { name: "其他", value: 20, color: "#B8B8B8" },
+  ];
 
   const renderArtworkCard = (artwork: Artwork) => (
     <motion.div
@@ -294,6 +322,76 @@ export default function MyArtworks() {
               </CardContent>
             </Card>
           </div>
+          </div>
+
+          {/* Charts Section */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            {/* Revenue Trend Chart */}
+            <Card className="bg-background/40 backdrop-blur-sm border-primary/10">
+              <CardHeader>
+                <div className="flex items-center gap-2">
+                  <LineChart className="w-5 h-5 text-primary" />
+                  <CardTitle>收益趋勢</CardTitle>
+                </div>
+                <CardDescription>最近 6 個月的收益變化</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={250}>
+                  <RechartsLine data={revenueData}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#333" />
+                    <XAxis dataKey="month" stroke="#888" />
+                    <YAxis stroke="#888" />
+                    <Tooltip 
+                      contentStyle={{ 
+                        backgroundColor: "#000", 
+                        border: "1px solid #00FFFF",
+                        borderRadius: "8px"
+                      }}
+                    />
+                    <Line 
+                      type="monotone" 
+                      dataKey="revenue" 
+                      stroke="#00FFFF" 
+                      strokeWidth={2}
+                      dot={{ fill: "#00FFFF", r: 4 }}
+                      activeDot={{ r: 6 }}
+                    />
+                  </RechartsLine>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
+
+            {/* Bids Activity Chart */}
+            <Card className="bg-background/40 backdrop-blur-sm border-secondary/10">
+              <CardHeader>
+                <div className="flex items-center gap-2">
+                  <BarChart3 className="w-5 h-5 text-secondary" />
+                  <CardTitle>出價活動</CardTitle>
+                </div>
+                <CardDescription>本週每日出價次數</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={250}>
+                  <RechartsBar data={bidsData}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#333" />
+                    <XAxis dataKey="day" stroke="#888" />
+                    <YAxis stroke="#888" />
+                    <Tooltip 
+                      contentStyle={{ 
+                        backgroundColor: "#000", 
+                        border: "1px solid #C67EFF",
+                        borderRadius: "8px"
+                      }}
+                    />
+                    <Bar 
+                      dataKey="bids" 
+                      fill="#C67EFF" 
+                      radius={[8, 8, 0, 0]}
+                    />
+                  </RechartsBar>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
           </div>
 
           {/* Artworks Tabs */}

@@ -30,6 +30,10 @@ export const users = mysqlTable("users", {
   passwordResetToken: varchar("passwordResetToken", { length: 255 }),
   passwordResetExpires: timestamp("passwordResetExpires"),
   
+  // Security question for password reset
+  securityQuestion: varchar("securityQuestion", { length: 255 }),
+  securityAnswer: varchar("securityAnswer", { length: 255 }), // Hashed answer
+  
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),

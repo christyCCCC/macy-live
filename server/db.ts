@@ -139,6 +139,8 @@ export async function registerUser(params: {
   email: string;
   password: string;
   name?: string;
+  securityQuestion?: string;
+  securityAnswer?: string;
 }) {
   const db = await getDb();
   if (!db) {
@@ -153,6 +155,12 @@ export async function registerUser(params: {
 
   // Hash password
   const hashedPassword = await bcrypt.hash(params.password, 10);
+  
+  // Hash security answer if provided
+  let hashedSecurityAnswer = null;
+  if (params.securityAnswer) {
+    hashedSecurityAnswer = await bcrypt.hash(params.securityAnswer.toLowerCase().trim(), 10);
+  }
 
   // Create user
   const result = await db.insert(users).values({
@@ -160,6 +168,8 @@ export async function registerUser(params: {
     password: hashedPassword,
     name: params.name || null,
     loginMethod: "email",
+    securityQuestion: params.securityQuestion || null,
+    securityAnswer: hashedSecurityAnswer,
   });
 
   // Return created user (without password)
@@ -272,12 +282,54 @@ export async function verifyResetToken(token: string) {
     throw new Error("Reset token has expired");
   }
 
-  return { valid: true, email: user.email };
+  return { 
+    valid: true, 
+    email: user.email,
+    hasSecurityQuestion: !!user.securityQuestion,
+    securityQuestion: user.securityQuestion || null,
+  };
+}
+
+export async function verifySecurityAnswer(params: {
+  email: string;
+  securityAnswer: string;
+}) {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+
+  // Find user by email
+  const result = await db.select().from(users).where(eq(users.email, params.email)).limit(1);
+  
+  if (result.length === 0) {
+    throw new Error("User not found");
+  }
+
+  const user = result[0];
+
+  // Check if user has security question set
+  if (!user.securityAnswer) {
+    throw new Error("No security question set for this account");
+  }
+
+  // Verify answer (case-insensitive, trimmed)
+  const isValidAnswer = await bcrypt.compare(
+    params.securityAnswer.toLowerCase().trim(),
+    user.securityAnswer
+  );
+
+  if (!isValidAnswer) {
+    throw new Error("Incorrect security answer");
+  }
+
+  return { valid: true, securityQuestion: user.securityQuestion };
 }
 
 export async function resetPassword(params: {
   token: string;
   newPassword: string;
+  securityAnswer?: string;
 }) {
   const db = await getDb();
   if (!db) {
@@ -299,6 +351,22 @@ export async function resetPassword(params: {
   // Check if token has expired
   if (!user.passwordResetExpires || new Date() > new Date(user.passwordResetExpires)) {
     throw new Error("Reset token has expired");
+  }
+
+  // Verify security answer if user has one set
+  if (user.securityAnswer) {
+    if (!params.securityAnswer) {
+      throw new Error("Security answer is required");
+    }
+    
+    const isValidAnswer = await bcrypt.compare(
+      params.securityAnswer.toLowerCase().trim(),
+      user.securityAnswer
+    );
+    
+    if (!isValidAnswer) {
+      throw new Error("Incorrect security answer");
+    }
   }
 
   // Hash new password

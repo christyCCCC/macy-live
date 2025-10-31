@@ -286,3 +286,15 @@
 - [x] 安裝 crypto 用於生成安全 token
 - [x] Token 驗證和過期檢查
 - [x] 成功/失敗狀態頁面
+
+## 安全驗證問題優化
+- [x] 設計安全問題列表 (5個常見問題)
+- [x] 資料庫添加 securityQuestion 和 securityAnswer 欄位
+- [x] 註冊流程添加安全問題設定步驟
+- [x] 忘記密碼流程添加安全問題驗證
+- [x] 後端 API: 驗證安全問題答案
+- [x] 安全答案加密儲存 (bcrypt)
+- [x] 重設密碼頁面整合安全問題驗證
+- [x] 創建 securityQuestions.ts 常量檔
+- [x] 答案不區分大小寫處理
+- [x] verifyResetToken API 返回安全問題資訊

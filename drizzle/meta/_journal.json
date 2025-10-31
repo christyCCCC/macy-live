@@ -29,6 +29,13 @@
       "when": 1761876463744,
       "tag": "0003_unusual_wolfsbane",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1761877252551,
+      "tag": "0004_strong_hobgoblin",
+      "breakpoints": true
     }
   ]
 }

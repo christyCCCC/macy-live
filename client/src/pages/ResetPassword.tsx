@@ -18,6 +18,9 @@ export default function ResetPassword() {
   const [tokenValid, setTokenValid] = useState(false);
   const [resetSuccess, setResetSuccess] = useState(false);
   const [userEmail, setUserEmail] = useState("");
+  const [hasSecurityQuestion, setHasSecurityQuestion] = useState(false);
+  const [securityQuestion, setSecurityQuestion] = useState("");
+  const [securityAnswer, setSecurityAnswer] = useState("");
 
   const verifyTokenQuery = trpc.auth.verifyResetToken.useQuery(
     { token },
@@ -43,6 +46,8 @@ export default function ResetPassword() {
     if (verifyTokenQuery.data) {
       setTokenValid(true);
       setUserEmail(verifyTokenQuery.data.email || "");
+      setHasSecurityQuestion(verifyTokenQuery.data.hasSecurityQuestion || false);
+      setSecurityQuestion(verifyTokenQuery.data.securityQuestion || "");
       setIsVerifying(false);
     } else if (verifyTokenQuery.error) {
       setTokenValid(false);
@@ -69,11 +74,17 @@ export default function ResetPassword() {
       return;
     }
 
+    if (hasSecurityQuestion && !securityAnswer) {
+      toast.error("請回答安全問題");
+      return;
+    }
+
     setIsLoading(true);
     try {
       await resetPasswordMutation.mutateAsync({
         token,
         newPassword,
+        securityAnswer: hasSecurityQuestion ? securityAnswer : undefined,
       });
       
       setResetSuccess(true);
@@ -236,6 +247,30 @@ export default function ResetPassword() {
                   disabled={isLoading}
                 />
               </div>
+
+              {/* Security Question Verification */}
+              {hasSecurityQuestion && (
+                <div className="space-y-2">
+                  <Label htmlFor="securityAnswer">
+                    🔐 安全問題 <span className="text-destructive">*</span>
+                  </Label>
+                  <div className="bg-muted/50 p-3 rounded-md mb-2">
+                    <p className="text-sm font-medium">{securityQuestion}</p>
+                  </div>
+                  <Input
+                    id="securityAnswer"
+                    type="text"
+                    placeholder="請輸入答案 (不區分大小寫)"
+                    value={securityAnswer}
+                    onChange={(e) => setSecurityAnswer(e.target.value)}
+                    required
+                    disabled={isLoading}
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    💡 請回答您註冊時設定的安全問題答案
+                  </p>
+                </div>
+              )}
 
               <Button
                 type="submit"

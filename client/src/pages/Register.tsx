@@ -8,6 +8,7 @@ import { useLocation } from "wouter";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import { useState } from "react";
+import { SECURITY_QUESTIONS } from "@shared/securityQuestions";
 import { toast } from "sonner";
 
 export default function Register() {
@@ -17,6 +18,8 @@ export default function Register() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [name, setName] = useState("");
+  const [securityQuestion, setSecurityQuestion] = useState("");
+  const [securityAnswer, setSecurityAnswer] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
   const registerMutation = trpc.auth.register.useMutation();
@@ -52,6 +55,8 @@ export default function Register() {
         email,
         password,
         name: name || undefined,
+        securityQuestion: securityQuestion || undefined,
+        securityAnswer: securityAnswer || undefined,
       });
       
       toast.success("註冊成功!請登入");
@@ -167,6 +172,47 @@ export default function Register() {
                   disabled={isLoading}
                 />
               </div>
+
+              {/* Security Question (Optional) */}
+              <div className="space-y-2">
+                <Label htmlFor="securityQuestion">
+                  🔐 安全問題 (選填,用於密碼重設)
+                </Label>
+                <select
+                  id="securityQuestion"
+                  value={securityQuestion}
+                  onChange={(e) => setSecurityQuestion(e.target.value)}
+                  disabled={isLoading}
+                  className="w-full px-3 py-2 bg-background border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
+                >
+                  <option value="">請選擇安全問題</option>
+                  {SECURITY_QUESTIONS.map((question) => (
+                    <option key={question} value={question}>
+                      {question}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Security Answer */}
+              {securityQuestion && (
+                <div className="space-y-2">
+                  <Label htmlFor="securityAnswer">
+                    🔑 安全答案
+                  </Label>
+                  <Input
+                    id="securityAnswer"
+                    type="text"
+                    placeholder="請輸入答案 (不區分大小寫)"
+                    value={securityAnswer}
+                    onChange={(e) => setSecurityAnswer(e.target.value)}
+                    disabled={isLoading}
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    💡 提示: 請記住此答案,重設密碼時需要驗證
+                  </p>
+                </div>
+              )}
 
               {/* Submit Button */}
               <Button

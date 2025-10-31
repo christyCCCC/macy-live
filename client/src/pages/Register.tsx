@@ -62,7 +62,24 @@ export default function Register() {
       toast.success("註冊成功!請登入");
       setLocation("/login");
     } catch (error: any) {
-      toast.error(error.message || "註冊失敗,請稍後再試");
+      const errorMessage = error.message || "註冊失敗,請稍後再試";
+      
+      // Check if error is about email already registered
+      if (errorMessage.includes("already registered") || errorMessage.includes("已註冊") || errorMessage.includes("已存在")) {
+        toast.error(
+          "此 Email 已註冊過",
+          {
+            description: "如果這是您的帳號,請直接登入",
+            action: {
+              label: "前往登入",
+              onClick: () => setLocation("/login"),
+            },
+            duration: 5000,
+          }
+        );
+      } else {
+        toast.error(errorMessage);
+      }
     } finally {
       setIsLoading(false);
     }

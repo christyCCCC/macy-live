@@ -272,3 +272,17 @@
 - [x] 更新資料庫 schema (添加 password 欄位)
 - [x] 安裝 bcryptjs 用於密碼加密
 - [x] Email 欄位設為 unique 索引
+
+## 忘記密碼功能
+- [x] 設計重設密碼流程 (Email → Token → 重設頁面)
+- [x] 資料庫新增 passwordResetToken 和 passwordResetExpires 欄位
+- [x] 後端 API: 發送重設密碼郵件 (開發模式輸出到 console)
+- [x] 後端 API: 驗證 token 有效性
+- [x] 後端 API: 重設密碼
+- [x] 前端: 忘記密碼頁面 (/forgot-password)
+- [x] 前端: 重設密碼頁面 (/reset-password)
+- [x] 登入頁面添加「忘記密碼?」連結
+- [x] Token 過期時間設定 (1小時)
+- [x] 安裝 crypto 用於生成安全 token
+- [x] Token 驗證和過期檢查
+- [x] 成功/失敗狀態頁面

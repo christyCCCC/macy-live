@@ -99,10 +99,19 @@ export default function Login() {
 
               {/* Password */}
               <div className="space-y-2">
-                <Label htmlFor="password">
-                  <Lock className="w-4 h-4 inline mr-2" />
-                  密碼
-                </Label>
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="password">
+                    <Lock className="w-4 h-4 inline mr-2" />
+                    密碼
+                  </Label>
+                  <button
+                    type="button"
+                    onClick={() => setLocation("/forgot-password")}
+                    className="text-xs text-primary hover:underline"
+                  >
+                    忘記密碼?
+                  </button>
+                </div>
                 <Input
                   id="password"
                   type="password"

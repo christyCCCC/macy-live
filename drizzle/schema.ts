@@ -26,6 +26,10 @@ export const users = mysqlTable("users", {
   bio: text("bio"),
   avatar: text("avatar"), // URL to avatar image
   
+  // Password reset fields
+  passwordResetToken: varchar("passwordResetToken", { length: 255 }),
+  passwordResetExpires: timestamp("passwordResetExpires"),
+  
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),

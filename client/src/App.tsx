@@ -10,6 +10,8 @@ import AccountSettings from "@/pages/AccountSettings";
 import NotificationSettings from "@/pages/NotificationSettings";
 import Register from "@/pages/Register";
 import Login from "@/pages/Login";
+import ForgotPassword from "@/pages/ForgotPassword";
+import ResetPassword from "@/pages/ResetPassword";
 import Onboarding from "@/pages/Onboarding";
 import OnboardingPreview from "@/pages/OnboardingPreview";
 import UploadArtwork from "./pages/UploadArtwork";
@@ -40,6 +42,8 @@ function Router() {
       <Route path="/notifications" component={NotificationSettings} />
       <Route path="/login" component={Login} />
       <Route path="/register" component={Register} />
+      <Route path="/forgot-password" component={ForgotPassword} />
+      <Route path="/reset-password" component={ResetPassword} />
       <Route path="/onboarding" component={Onboarding} />
       <Route path="/onboarding-preview" component={OnboardingPreview} />
       <Route path="/upload-artwork" component={UploadArtwork} />

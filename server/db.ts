@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
+import crypto from "crypto";
 import { drizzle } from "drizzle-orm/mysql2";
 import { InsertUser, users } from "../drizzle/schema";
 import { ENV } from './_core/env';
@@ -207,6 +208,112 @@ export async function loginUser(params: {
   // Return user without password
   const { password: _, ...userWithoutPassword } = user;
   return userWithoutPassword;
+}
+
+export async function requestPasswordReset(email: string) {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+
+  // Find user by email
+  const result = await db.select().from(users).where(eq(users.email, email)).limit(1);
+  
+  if (result.length === 0) {
+    // Don't reveal if email exists or not for security
+    return { success: true, message: "If the email exists, a reset link will be sent" };
+  }
+
+  const user = result[0];
+
+  // Generate reset token
+  const resetToken = crypto.randomBytes(32).toString("hex");
+  const resetExpires = new Date(Date.now() + 3600000); // 1 hour from now
+
+  // Save token to database
+  await db.update(users)
+    .set({
+      passwordResetToken: resetToken,
+      passwordResetExpires: resetExpires,
+    })
+    .where(eq(users.id, user.id));
+
+  // In production, send email here
+  // For development, log the reset link
+  const resetUrl = `${process.env.VITE_APP_URL || 'http://localhost:3000'}/reset-password?token=${resetToken}`;
+  console.log("\n=== PASSWORD RESET REQUEST ===");
+  console.log(`Email: ${email}`);
+  console.log(`Reset URL: ${resetUrl}`);
+  console.log(`Token expires: ${resetExpires.toISOString()}`);
+  console.log("==============================\n");
+
+  return { success: true, message: "If the email exists, a reset link will be sent", resetUrl };
+}
+
+export async function verifyResetToken(token: string) {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+
+  const result = await db.select()
+    .from(users)
+    .where(eq(users.passwordResetToken, token))
+    .limit(1);
+
+  if (result.length === 0) {
+    throw new Error("Invalid or expired reset token");
+  }
+
+  const user = result[0];
+
+  // Check if token has expired
+  if (!user.passwordResetExpires || new Date() > new Date(user.passwordResetExpires)) {
+    throw new Error("Reset token has expired");
+  }
+
+  return { valid: true, email: user.email };
+}
+
+export async function resetPassword(params: {
+  token: string;
+  newPassword: string;
+}) {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+
+  // Verify token first
+  const result = await db.select()
+    .from(users)
+    .where(eq(users.passwordResetToken, params.token))
+    .limit(1);
+
+  if (result.length === 0) {
+    throw new Error("Invalid or expired reset token");
+  }
+
+  const user = result[0];
+
+  // Check if token has expired
+  if (!user.passwordResetExpires || new Date() > new Date(user.passwordResetExpires)) {
+    throw new Error("Reset token has expired");
+  }
+
+  // Hash new password
+  const hashedPassword = await bcrypt.hash(params.newPassword, 10);
+
+  // Update password and clear reset token
+  await db.update(users)
+    .set({
+      password: hashedPassword,
+      passwordResetToken: null,
+      passwordResetExpires: null,
+    })
+    .where(eq(users.id, user.id));
+
+  return { success: true, message: "Password has been reset successfully" };
 }
 
 // TODO: add feature queries here as your schema grows.

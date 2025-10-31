@@ -2,7 +2,7 @@ import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
-import { updateUserOnboarding, registerUser, loginUser } from "./db";
+import { updateUserOnboarding, registerUser, loginUser, requestPasswordReset, verifyResetToken, resetPassword } from "./db";
 import { z } from "zod";
 
 export const appRouter = router({
@@ -50,6 +50,26 @@ export const appRouter = router({
         success: true,
       } as const;
     }),
+    requestPasswordReset: publicProcedure
+      .input(z.object({ email: z.string().email() }))
+      .mutation(async ({ input }) => {
+        return await requestPasswordReset(input.email);
+      }),
+    verifyResetToken: publicProcedure
+      .input(z.object({ token: z.string() }))
+      .query(async ({ input }) => {
+        return await verifyResetToken(input.token);
+      }),
+    resetPassword: publicProcedure
+      .input(
+        z.object({
+          token: z.string(),
+          newPassword: z.string().min(6),
+        })
+      )
+      .mutation(async ({ input }) => {
+        return await resetPassword(input);
+      }),
   }),
 
   onboarding: router({

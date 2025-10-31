@@ -207,14 +207,14 @@ export default function ResetPassword() {
             <div className="mx-auto w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mb-4">
               <Lock className="w-8 h-8 text-primary" />
             </div>
-            <CardTitle className="text-3xl">重設密碼</CardTitle>
+            <CardTitle className="text-2xl sm:text-3xl">重設密碼</CardTitle>
             <CardDescription>
               為 <strong>{userEmail}</strong> 設定新密碼
             </CardDescription>
           </CardHeader>
 
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
+          <CardContent className="px-4 sm:px-6">
+            <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="newPassword">
                   <Lock className="w-4 h-4 inline mr-2" />

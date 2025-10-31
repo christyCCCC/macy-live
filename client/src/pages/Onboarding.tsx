@@ -131,12 +131,12 @@ export default function Onboarding() {
               <Sparkles className="w-12 h-12 text-white" />
             </div>
             <div>
-              <h2 className="text-3xl font-bold mb-3">歡迎來到 MACY LIVE</h2>
+              <h2 className="text-2xl sm:text-3xl font-bold mb-3">歡迎來到 MACY LIVE</h2>
               <p className="text-muted-foreground text-lg">
                 全球藝術家創作者的專業平台
               </p>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 pt-4">
               {[
                 { icon: TrendingUp, text: "作品拍賣競標" },
                 { icon: Users, text: "社群互動交流" },
@@ -167,12 +167,12 @@ export default function Onboarding() {
             className="space-y-6"
           >
             <div className="text-center">
-              <h2 className="text-2xl font-bold mb-2">您是哪種類型的用戶?</h2>
+              <h2 className="text-xl sm:text-2xl font-bold mb-2">您是哪種類型的用戶?</h2>
               <p className="text-muted-foreground">
                 選擇最符合您的身份,我們將為您提供個人化體驗
               </p>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
               {[
                 {
                   type: "creator" as UserType,
@@ -227,19 +227,19 @@ export default function Onboarding() {
             className="space-y-6"
           >
             <div className="text-center">
-              <h2 className="text-2xl font-bold mb-2">選擇您感興趣的藝術分類</h2>
+              <h2 className="text-xl sm:text-2xl font-bold mb-2">選擇您感興趣的藝術分類</h2>
               <p className="text-muted-foreground">
                 我們將根據您的興趣推薦相關內容 (可多選)
               </p>
             </div>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
               {artCategories.map((category) => (
                 <motion.button
                   key={category.id}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   onClick={() => toggleInterest(category.id)}
-                  className={`p-6 rounded-xl border-2 transition-all ${
+                  className={`p-4 sm:p-6 rounded-xl border-2 transition-all ${
                     selectedInterests.includes(category.id)
                       ? "border-primary bg-primary/10"
                       : "border-border hover:border-primary/50"
@@ -272,7 +272,7 @@ export default function Onboarding() {
             className="space-y-6"
           >
             <div className="text-center">
-              <h2 className="text-2xl font-bold mb-2">完善您的個人資料</h2>
+              <h2 className="text-xl sm:text-2xl font-bold mb-2">完善您的個人資料</h2>
               <p className="text-muted-foreground">
                 讓其他用戶更了解您 (可稍後再設定)
               </p>

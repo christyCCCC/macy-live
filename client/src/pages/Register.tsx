@@ -97,14 +97,14 @@ export default function Register() {
             <div className="mx-auto w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mb-4">
               <UserPlus className="w-8 h-8 text-primary" />
             </div>
-            <CardTitle className="text-3xl">加入 MACY LIVE</CardTitle>
+            <CardTitle className="text-2xl sm:text-3xl">加入 MACY LIVE</CardTitle>
             <CardDescription>
               創建您的帳號,開始藝術創作之旅
             </CardDescription>
           </CardHeader>
 
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
+          <CardContent className="px-4 sm:px-6">
+            <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4">
               {/* Name */}
               <div className="space-y-2">
                 <Label htmlFor="name">

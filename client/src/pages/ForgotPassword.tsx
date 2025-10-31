@@ -132,14 +132,14 @@ export default function ForgotPassword() {
             <div className="mx-auto w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mb-4">
               <Mail className="w-8 h-8 text-primary" />
             </div>
-            <CardTitle className="text-3xl">忘記密碼?</CardTitle>
+            <CardTitle className="text-2xl sm:text-3xl">忘記密碼?</CardTitle>
             <CardDescription>
               輸入您的 Email,我們將發送重設密碼連結給您
             </CardDescription>
           </CardHeader>
 
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-6">
+          <CardContent className="px-4 sm:px-6">
+            <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
               <div className="space-y-2">
                 <Label htmlFor="email">
                   <Mail className="w-4 h-4 inline mr-2" />

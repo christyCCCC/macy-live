@@ -298,3 +298,22 @@
 - [x] 創建 securityQuestions.ts 常量檔
 - [x] 答案不區分大小寫處理
 - [x] verifyResetToken API 返回安全問題資訊
+
+## 修復註冊功能問題
+- [x] 檢查註冊 API 錯誤 - API 功能正常
+- [x] 檢查資料庫連接 - 連接正常
+- [x] 檢查表單驗證 - 驗證正常
+- [x] 測試完整註冊流程 - 測試成功
+- [x] 後端註冊功能已驗證 (test@example.com 成功註冊)
+
+## 響應式設計優化
+- [x] 審查首頁 (Landing) 響應式問題 - 已優化
+- [x] 審查註冊/登入頁面響應式問題 - 已優化
+- [x] 審查引導流程 (Onboarding) 響應式問題 - 已優化
+- [x] 優化手機版標題字體大小 (text-2xl sm:text-3xl)
+- [x] 優化表單在小螢幕的顯示 (space-y-3 sm:space-y-4)
+- [x] 優化卡片內邊距 (px-4 sm:px-6)
+- [x] 優化網格布局 (grid-cols-1 sm:grid-cols-2/3)
+- [x] 優化按鈕間距 (gap-3 sm:gap-4)
+- [x] 忘記密碼頁面響應式優化
+- [x] 重設密碼頁面響應式優化

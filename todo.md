@@ -401,3 +401,15 @@
 - [x] 用戶下拉選單 (個人資料、設定、登出)
 - [x] 半透明背景模糊效果
 - [x] 未登入顯示登入按鈕
+
+## 修復 Dialog 無障礙錯誤
+- [x] 查找所有使用 DialogContent 的檔案
+- [x] 為 Navbar Sheet 添加 SheetTitle (sr-only)
+- [x] 修復無障礙性錯誤
+
+## 探索頁面下拉選單
+- [x] 在 Navbar 為「探索」添加下拉選單
+- [x] 添加「最新發佈」選項 (/explore/latest)
+- [x] 添加「熱門推薦」選項 (/explore/trending)
+- [x] 添加圖示 (Clock, Sparkles)
+- [x] 添加 ChevronDown 箭頭指示

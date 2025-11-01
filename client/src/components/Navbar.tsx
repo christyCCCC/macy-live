@@ -7,10 +7,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { APP_LOGO, APP_TITLE } from "@/const";
-import { Home, Compass, Radio, TrendingUp, Palette, User, Settings, LogOut, Menu, LogIn } from "lucide-react";
+import { Home, Compass, Radio, TrendingUp, Palette, User, Settings, LogOut, Menu, LogIn, ChevronDown, Sparkles, Clock } from "lucide-react";
 import { useLocation } from "wouter";
 import { useState } from "react";
 
@@ -63,6 +63,36 @@ export default function Navbar() {
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const isActive = location === item.path;
+              
+              // 探索項目使用下拉選單
+              if (item.path === "/explore") {
+                return (
+                  <DropdownMenu key={item.path}>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        variant={isActive ? "secondary" : "ghost"}
+                        size="sm"
+                        className={isActive ? "bg-primary/10 text-primary" : ""}
+                      >
+                        <Icon className="h-4 w-4 mr-2" />
+                        {item.label}
+                        <ChevronDown className="h-3 w-3 ml-1" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="start">
+                      <DropdownMenuItem onClick={() => navigateTo("/explore/latest")}>
+                        <Clock className="mr-2 h-4 w-4" />
+                        最新發佈
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => navigateTo("/explore/trending")}>
+                        <Sparkles className="mr-2 h-4 w-4" />
+                        熱門推薦
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                );
+              }
+              
               return (
                 <Button
                   key={item.path}
@@ -173,6 +203,7 @@ export default function Navbar() {
               </Button>
             </SheetTrigger>
             <SheetContent side="right" className="w-[300px] sm:w-[400px]">
+              <SheetTitle className="sr-only">導航選單</SheetTitle>
               <nav className="flex flex-col space-y-4 mt-8">
                 {NAV_ITEMS.map((item) => {
                   const Icon = item.icon;

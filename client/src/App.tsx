@@ -8,7 +8,7 @@ import Home from "./pages/Home";
 import UserProfile from "./pages/UserProfile";
 import AccountSettings from "@/pages/AccountSettings";
 import NotificationSettings from "@/pages/NotificationSettings";
-import Register from "@/pages/Register";
+
 import Login from "@/pages/Login";
 import ForgotPassword from "@/pages/ForgotPassword";
 import ResetPassword from "@/pages/ResetPassword";
@@ -40,9 +40,7 @@ function Router() {
       <Route path="/profile" component={UserProfile} />
       <Route path="/settings" component={AccountSettings} />
       <Route path="/notifications" component={NotificationSettings} />
-      <Route path="/login" component={Login} />
-      <Route path="/register" component={Register} />
-      <Route path="/forgot-password" component={ForgotPassword} />
+      <Route path="/login" component={Login} />      <Route path="/forgot-password" component={ForgotPassword} />
       <Route path="/reset-password" component={ResetPassword} />
       <Route path="/onboarding" component={Onboarding} />
       <Route path="/onboarding-preview" component={OnboardingPreview} />

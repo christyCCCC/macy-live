@@ -1,44 +1,55 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { useLocation } from "wouter";
-import { LogIn, ArrowLeft, Smartphone, Hash } from "lucide-react";
-import { trpc } from "@/lib/trpc";
-import { useState, useEffect } from "react";
+import { LogIn, ArrowLeft, User, Crown, Eye, Shield } from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
+
+// Mock accounts for demo
+const MOCK_ACCOUNTS = [
+  {
+    id: 1,
+    name: "創作者帳號",
+    username: "creator_demo",
+    role: "創作者",
+    description: "體驗直播、上傳作品、管理粉絲等創作者功能",
+    icon: User,
+    color: "from-cyan-500 to-blue-600",
+  },
+  {
+    id: 2,
+    name: "收藏家帳號",
+    username: "collector_demo",
+    role: "收藏家",
+    description: "體驗收藏作品、參與拍賣、追蹤創作者等功能",
+    icon: Crown,
+    color: "from-purple-500 to-pink-600",
+  },
+  {
+    id: 3,
+    name: "觀眾帳號",
+    username: "viewer_demo",
+    role: "觀眾",
+    description: "體驗觀看直播、互動聊天、送禮物等觀眾功能",
+    icon: Eye,
+    color: "from-green-500 to-teal-600",
+  },
+  {
+    id: 4,
+    name: "管理員帳號",
+    username: "admin_demo",
+    role: "管理員",
+    description: "體驗平台管理、內容審核、數據分析等管理功能",
+    icon: Shield,
+    color: "from-orange-500 to-red-600",
+  },
+];
 
 export default function Login() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
-  const [phone, setPhone] = useState("");
-  const [code, setCode] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [codeSent, setCodeSent] = useState(false);
-  const [countdown, setCountdown] = useState(0);
-
-  const sendCodeMutation = trpc.sms.sendCode.useMutation();
-  const loginMutation = trpc.sms.loginWithPhone.useMutation();
-
-  // Check for error in URL params (from OAuth redirect)
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const error = params.get('error');
-    if (error) {
-      toast.error(decodeURIComponent(error), { duration: 5000 });
-      // Clean up URL
-      window.history.replaceState({}, '', '/login');
-    }
-  }, []);
-
-  // Countdown timer
-  useEffect(() => {
-    if (countdown > 0) {
-      const timer = setTimeout(() => setCountdown(countdown - 1), 1000);
-      return () => clearTimeout(timer);
-    }
-  }, [countdown]);
 
   // Redirect if already logged in
   if (user) {
@@ -46,80 +57,22 @@ export default function Login() {
     return null;
   }
 
-  const handleSendCode = async () => {
-    if (!phone) {
-      toast.error("請輸入手機號碼");
-      return;
-    }
-
-    // Simple phone validation
-    if (!/^[0-9]{10,15}$/.test(phone.replace(/[\s-]/g, ''))) {
-      toast.error("請輸入有效的手機號碼");
-      return;
-    }
-
+  const handleMockLogin = async (account: typeof MOCK_ACCOUNTS[0]) => {
     setIsLoading(true);
-    try {
-      const result = await sendCodeMutation.mutateAsync({ phone });
-      if (result.success) {
-        toast.success(result.message);
-        setCodeSent(true);
-        setCountdown(60);
-        
-        // In development, show code in toast
-        if (result.code) {
-          toast.info(`開發模式驗證碼: ${result.code}`, { duration: 10000 });
-        }
-      } else {
-        toast.error(result.message);
-      }
-    } catch (error: any) {
-      toast.error(error.message || "發送驗證碼失敗");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
     
-    if (!phone || !code) {
-      toast.error("請填寫手機號碼和驗證碼");
-      return;
-    }
-
-    if (code.length !== 6) {
-      toast.error("驗證碼必須為 6 位數");
-      return;
-    }
-
-    setIsLoading(true);
     try {
-      const result = await loginMutation.mutateAsync({
-        phone,
-        code,
-      });
+      // Simulate API call delay
+      await new Promise(resolve => setTimeout(resolve, 1000));
       
-      if (result.success) {
-        toast.success("登入成功!");
-        // Force page reload to update auth state
+      toast.success(`已登入為 ${account.name}`);
+      
+      // In a real app, you would call an API to create a session
+      // For now, just redirect to portal
+      setTimeout(() => {
         window.location.href = "/portal";
-      }
-    } catch (error: any) {
-      const errorMessage = error.message || "登入失敗";
-      
-      // Check if phone not registered
-      if (errorMessage.includes("not registered") || errorMessage.includes("未註冊")) {
-        toast.error("此手機號碼尚未註冊", {
-          duration: 5000,
-          action: {
-            label: "前往註冊",
-            onClick: () => setLocation("/register"),
-          },
-        });
-      } else {
-        toast.error(errorMessage);
-      }
+      }, 500);
+    } catch (error) {
+      toast.error("登入失敗,請稍後再試");
     } finally {
       setIsLoading(false);
     }
@@ -129,128 +82,80 @@ export default function Login() {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 p-4 sm:p-6">
       <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-20" />
       
-      <Card className="w-full max-w-md relative backdrop-blur-sm bg-slate-900/90 border-purple-500/20">
-        <CardHeader className="space-y-1 px-4 sm:px-6">
-          <Button
-            variant="ghost"
-            size="sm"
-            className="absolute left-2 sm:left-4 top-2 sm:top-4 text-slate-400 hover:text-white"
-            onClick={() => setLocation("/")}
-          >
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            返回
-          </Button>
-          
-          <div className="flex justify-center pt-8 pb-2">
-            <div className="w-12 h-12 bg-gradient-to-br from-cyan-400 to-purple-600 rounded-full flex items-center justify-center">
-              <LogIn className="h-6 w-6 text-white" />
+      <div className="w-full max-w-5xl relative">
+        <Button
+          variant="ghost"
+          size="sm"
+          className="absolute left-0 top-0 text-slate-400 hover:text-white mb-4"
+          onClick={() => setLocation("/")}
+        >
+          <ArrowLeft className="h-4 w-4 mr-2" />
+          返回首頁
+        </Button>
+
+        <div className="mt-16">
+          <div className="text-center mb-8">
+            <div className="flex justify-center mb-4">
+              <div className="w-16 h-16 bg-gradient-to-br from-cyan-400 to-purple-600 rounded-full flex items-center justify-center">
+                <LogIn className="h-8 w-8 text-white" />
+              </div>
             </div>
+            <h1 className="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-cyan-400 to-purple-600 bg-clip-text text-transparent mb-2">
+              選擇模擬帳號登入
+            </h1>
+            <p className="text-slate-400 text-lg">
+              選擇一個帳號快速體驗 MACY LIVE 平台功能
+            </p>
           </div>
-          
-          <CardTitle className="text-2xl sm:text-3xl text-center bg-gradient-to-r from-cyan-400 to-purple-600 bg-clip-text text-transparent">
-            登入帳號
-          </CardTitle>
-          <CardDescription className="text-center text-slate-400">
-            使用手機號碼快速登入
-          </CardDescription>
-        </CardHeader>
-        
-        <CardContent className="px-4 sm:px-6">
-          <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4">
-            {/* Phone Number */}
-            <div className="space-y-2">
-              <Label htmlFor="phone" className="text-slate-300">
-                <Smartphone className="inline h-4 w-4 mr-2" />
-                手機號碼
-              </Label>
-              <div className="flex gap-2">
-                <Input
-                  id="phone"
-                  type="tel"
-                  placeholder="0912345678"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  className="flex-1 bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
-                  disabled={isLoading}
-                />
-                <Button
-                  type="button"
-                  onClick={handleSendCode}
-                  disabled={isLoading || countdown > 0}
-                  className="bg-purple-600 hover:bg-purple-700 whitespace-nowrap"
+
+          <div className="grid sm:grid-cols-2 gap-4 sm:gap-6">
+            {MOCK_ACCOUNTS.map((account) => {
+              const Icon = account.icon;
+              return (
+                <Card
+                  key={account.id}
+                  className="backdrop-blur-sm bg-slate-900/90 border-purple-500/20 hover:border-purple-500/50 transition-all cursor-pointer group"
+                  onClick={() => !isLoading && handleMockLogin(account)}
                 >
-                  {countdown > 0 ? `${countdown}秒` : "發送驗證碼"}
-                </Button>
-              </div>
-            </div>
-
-            {/* Verification Code */}
-            {codeSent && (
-              <div className="space-y-2">
-                <Label htmlFor="code" className="text-slate-300">
-                  <Hash className="inline h-4 w-4 mr-2" />
-                  驗證碼
-                </Label>
-                <Input
-                  id="code"
-                  type="text"
-                  placeholder="請輸入 6 位數驗證碼"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                  maxLength={6}
-                  className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
-                  disabled={isLoading}
-                />
-              </div>
-            )}
-
-            <Button
-              type="submit"
-              className="w-full bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-600 hover:to-purple-700 text-white font-semibold"
-              disabled={isLoading || !codeSent}
-            >
-              {isLoading ? "登入中..." : "立即登入"}
-            </Button>
-          </form>
-
-          {/* Divider */}
-          <div className="relative my-4 sm:my-6">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-slate-700" />
-            </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-slate-900 px-2 text-slate-500">或使用 Google 登入</span>
-            </div>
+                  <CardHeader className="space-y-1">
+                    <div className="flex items-center gap-3">
+                      <div className={`w-12 h-12 bg-gradient-to-br ${account.color} rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform`}>
+                        <Icon className="h-6 w-6 text-white" />
+                      </div>
+                      <div>
+                        <CardTitle className="text-xl text-white">
+                          {account.name}
+                        </CardTitle>
+                        <p className="text-sm text-slate-400">{account.role}</p>
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <CardDescription className="text-slate-300 mb-4">
+                      {account.description}
+                    </CardDescription>
+                    <Button
+                      className={`w-full bg-gradient-to-r ${account.color} hover:opacity-90 text-white font-semibold`}
+                      disabled={isLoading}
+                    >
+                      {isLoading ? "登入中..." : "使用此帳號登入"}
+                    </Button>
+                  </CardContent>
+                </Card>
+              );
+            })}
           </div>
 
-          {/* Google Login */}
-          <Button
-            type="button"
-            variant="outline"
-            className="w-full bg-white hover:bg-gray-100 text-gray-900 border-0"
-            onClick={() => window.location.href = "/api/auth/google"}
-          >
-            <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24">
-              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
-              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-            </svg>
-            使用 Google 帳號登入
-          </Button>
-
-          {/* Register Link */}
-          <div className="mt-4 sm:mt-6 text-center text-sm text-slate-400">
-            還沒有帳號?{" "}
-            <button
-              onClick={() => setLocation("/register")}
-              className="text-cyan-400 hover:text-cyan-300 font-semibold"
-            >
-              立即註冊
-            </button>
+          <div className="mt-8 text-center">
+            <p className="text-slate-400 text-sm">
+              這是演示模式,所有帳號都是模擬的測試帳號
+            </p>
+            <p className="text-slate-500 text-xs mt-2">
+              實際部署時可替換為真實的認證系統
+            </p>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 }

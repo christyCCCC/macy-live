@@ -26,6 +26,7 @@ import CreatorProfile from "./pages/CreatorProfile";
 import Explore from "./pages/Explore";
 import Ranking from "./pages/Ranking";
 import { OnboardingRedirect } from "./components/OnboardingRedirect";
+import Navbar from "./components/Navbar";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -71,6 +72,7 @@ function App() {
         <TooltipProvider>
           <Toaster />
           <OnboardingRedirect />
+          <Navbar />
           <Router />
         </TooltipProvider>
       </ThemeProvider>

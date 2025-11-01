@@ -384,4 +384,46 @@ export async function resetPassword(params: {
   return { success: true, message: "Password has been reset successfully" };
 }
 
+export async function getUserByEmail(email: string) {
+  const db = await getDb();
+  if (!db) {
+    return undefined;
+  }
+
+  const result = await db.select().from(users).where(eq(users.email, email)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function createUserWithGoogle(data: {
+  email: string;
+  name?: string;
+  avatar?: string;
+  openId?: string;
+}) {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+
+  // Create user
+  const result = await db.insert(users).values({
+    email: data.email,
+    name: data.name || null,
+    avatar: data.avatar || null,
+    openId: data.openId || null,
+    password: null, // Google OAuth users don't have password
+    loginMethod: "google",
+  });
+
+  // Return created user
+  const userId = Number(result[0].insertId);
+  const user = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+  
+  if (user.length === 0) {
+    throw new Error("Failed to create user");
+  }
+
+  return user[0];
+}
+
 // TODO: add feature queries here as your schema grows.

@@ -341,3 +341,13 @@
 - [ ] 後端整合 Google OAuth API (需要 Google Cloud Console 設定)
 - [ ] 處理 Google 登入回調
 - [ ] 自動創建或關聯用戶帳號
+
+## 修復 Google OAuth API 路由
+- [x] 創建 /api/auth/google 路由
+- [x] 創建 /api/auth/google/callback 路由
+- [x] 實作 Google OAuth 流程
+- [x] 處理用戶創建/登入邏輯
+- [x] 整合 googleapis SDK
+- [x] 創建 session token
+- [x] 自動導向到 onboarding 或 artist-zone
+- [x] 錯誤處理和日誌記錄

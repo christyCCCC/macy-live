@@ -36,6 +36,13 @@
       "when": 1761877252551,
       "tag": "0004_strong_hobgoblin",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1762014135680,
+      "tag": "0005_low_argent",
+      "breakpoints": true
     }
   ]
 }

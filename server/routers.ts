@@ -2,7 +2,8 @@ import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
-import { updateUserOnboarding, registerUser, loginUser, requestPasswordReset, verifyResetToken, resetPassword, verifySecurityAnswer } from "./db";
+import { updateUserOnboarding, registerUser, loginUser, requestPasswordReset, verifyResetToken, resetPassword, verifySecurityAnswer, registerWithPhone, loginWithPhone } from "./db";
+import { sendVerificationCode, verifyCode } from "./smsService";
 import { z } from "zod";
 
 export const appRouter = router({
@@ -102,6 +103,71 @@ export const appRouter = router({
           ...input,
         });
         return { success: true, user: updatedUser };
+      }),
+  }),
+
+  sms: router({
+    sendCode: publicProcedure
+      .input(z.object({ phone: z.string().min(10).max(20) }))
+      .mutation(async ({ input }) => {
+        const result = await sendVerificationCode(input.phone);
+        return result;
+      }),
+    
+    verifyCode: publicProcedure
+      .input(z.object({ 
+        phone: z.string().min(10).max(20),
+        code: z.string().length(6),
+      }))
+      .mutation(async ({ input }) => {
+        const result = await verifyCode(input.phone, input.code);
+        return result;
+      }),
+    
+    registerWithPhone: publicProcedure
+      .input(z.object({
+        phone: z.string().min(10).max(20),
+        code: z.string().length(6),
+        name: z.string().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        // Verify code first
+        const verification = await verifyCode(input.phone, input.code);
+        if (!verification.success) {
+          throw new Error(verification.message);
+        }
+
+        // Register user
+        try {
+          const user = await registerWithPhone({
+            phone: input.phone,
+            name: input.name,
+          });
+          return { success: true, user };
+        } catch (error: any) {
+          throw new Error(error.message || "Registration failed");
+        }
+      }),
+    
+    loginWithPhone: publicProcedure
+      .input(z.object({
+        phone: z.string().min(10).max(20),
+        code: z.string().length(6),
+      }))
+      .mutation(async ({ input }) => {
+        // Verify code first
+        const verification = await verifyCode(input.phone, input.code);
+        if (!verification.success) {
+          throw new Error(verification.message);
+        }
+
+        // Login user
+        try {
+          const user = await loginWithPhone(input.phone);
+          return { success: true, user };
+        } catch (error: any) {
+          throw new Error(error.message || "Login failed");
+        }
       }),
   }),
 

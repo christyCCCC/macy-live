@@ -15,7 +15,8 @@ export const users = mysqlTable("users", {
   openId: varchar("openId", { length: 64 }).unique(),
   name: text("name"),
   email: varchar("email", { length: 320 }).unique(),
-  password: varchar("password", { length: 255 }), // Hashed password for email/password auth
+  phone: varchar("phone", { length: 20 }).unique(), // Phone number for SMS-based auth
+  password: varchar("password", { length: 255 }), // Hashed password for email/password auth (optional for phone auth)
   loginMethod: varchar("loginMethod", { length: 64 }),
   role: mysqlEnum("role", ["user", "admin"]).default("user").notNull(),
   

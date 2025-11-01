@@ -426,4 +426,69 @@ export async function createUserWithGoogle(data: {
   return user[0];
 }
 
+export async function registerWithPhone(params: {
+  phone: string;
+  name?: string;
+}) {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+
+  // Check if phone already exists
+  const existing = await db.select().from(users).where(eq(users.phone, params.phone)).limit(1);
+  if (existing.length > 0) {
+    throw new Error("Phone number already registered");
+  }
+
+  // Create user
+  const result = await db.insert(users).values({
+    phone: params.phone,
+    name: params.name || null,
+    loginMethod: "phone",
+    password: null, // Phone-based auth doesn't use password
+  });
+
+  // Return created user
+  const userId = Number(result[0].insertId);
+  const user = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+  
+  if (user.length === 0) {
+    throw new Error("Failed to create user");
+  }
+
+  return user[0];
+}
+
+export async function loginWithPhone(phone: string) {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+
+  // Find user by phone
+  const result = await db.select().from(users).where(eq(users.phone, phone)).limit(1);
+  
+  if (result.length === 0) {
+    throw new Error("Phone number not registered");
+  }
+
+  const user = result[0];
+
+  // Update last signed in
+  await db.update(users).set({ lastSignedIn: new Date() }).where(eq(users.id, user.id));
+
+  return user;
+}
+
+export async function getUserByPhone(phone: string) {
+  const db = await getDb();
+  if (!db) {
+    return undefined;
+  }
+
+  const result = await db.select().from(users).where(eq(users.phone, phone)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
 // TODO: add feature queries here as your schema grows.

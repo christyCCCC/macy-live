@@ -351,3 +351,10 @@
 - [x] 創建 session token
 - [x] 自動導向到 onboarding 或 artist-zone
 - [x] 錯誤處理和日誌記錄
+
+## Google OAuth 錯誤處理優化
+- [x] 登入頁面檢測 URL error 參數
+- [x] 註冊頁面檢測 URL error 參數
+- [x] 顯示友善的錯誤提示訊息 (toast)
+- [x] 自動清理 URL 參數
+- [x] Toast 顯示 5 秒

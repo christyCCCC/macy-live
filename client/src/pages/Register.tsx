@@ -7,7 +7,7 @@ import { UserPlus, ArrowLeft, Mail, Lock, User } from "lucide-react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { SECURITY_QUESTIONS } from "@shared/securityQuestions";
 import { toast } from "sonner";
 
@@ -20,11 +20,20 @@ export default function Register() {
   const [name, setName] = useState("");
   const [securityQuestion, setSecurityQuestion] = useState("");
   const [securityAnswer, setSecurityAnswer] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);  const registerMutation = trpc.auth.register.useMutation();
 
-  const registerMutation = trpc.auth.register.useMutation();
+  // Check for error in URL params (from OAuth redirect)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const error = params.get('error');
+    if (error) {
+      toast.error(decodeURIComponent(error), { duration: 5000 });
+      // Clean up URL
+      window.history.replaceState({}, '', '/register');
+    }
+  }, []);
 
-  // If already logged in, redirect to portal
+  // Redirect if already logged inect to portal
   if (user) {
     setLocation("/portal");
     return null;

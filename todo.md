@@ -330,3 +330,14 @@
 - [x] 自動偵測 Email 已註冊錯誤 (already registered/已註冊/已存在)
 - [x] Toast 提供可點擊的「前往登入」按鈕
 - [x] 延長 toast 顯示時間至 5 秒
+
+## Google OAuth 登入功能
+- [x] 設計 Google 登入按鈕 UI (官方顏色 logo)
+- [x] 登入頁面添加 Google 登入按鈕
+- [x] 註冊頁面添加 Google 註冊按鈕
+- [x] 添加分隔線「或使用 Email 登入/註冊」
+- [x] 安裝 googleapis 套件
+- [x] 創建 GOOGLE_OAUTH_SETUP.md 設定指南
+- [ ] 後端整合 Google OAuth API (需要 Google Cloud Console 設定)
+- [ ] 處理 Google 登入回調
+- [ ] 自動創建或關聯用戶帳號

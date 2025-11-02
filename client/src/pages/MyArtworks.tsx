@@ -245,7 +245,7 @@ export default function MyArtworks() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-black">
       {/* Header */}
-      <header className="border-b border-primary/20 bg-black/60 backdrop-blur-md sticky top-0 z-50 shadow-lg shadow-primary/10">
+      <header className="border-b border-primary/20 bg-background/60 backdrop-blur-md sticky top-0 z-50 shadow-lg shadow-primary/10">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
           <motion.h1 
             initial={{ opacity: 0, x: -20 }}

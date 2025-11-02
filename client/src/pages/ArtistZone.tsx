@@ -510,7 +510,7 @@ export default function ArtistZone() {
                         className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
                       />
                       {artwork.isHot && (
-                        <Badge className="absolute top-3 left-3 bg-red-500 text-white border-0">
+                        <Badge className="absolute top-3 left-3 bg-red-500 text-foreground border-0">
                           <Flame className="w-3 h-3 mr-1" />
                           熱門
                         </Badge>
@@ -522,7 +522,7 @@ export default function ArtistZone() {
                         <Button
                           size="icon"
                           variant="ghost"
-                          className="absolute top-3 right-3 bg-black/50 hover:bg-black/70 text-white backdrop-blur-sm"
+                          className="absolute top-3 right-3 bg-background/50 hover:bg-background/70 text-foreground backdrop-blur-sm"
                         >
                           <Heart className="w-4 h-4" />
                         </Button>

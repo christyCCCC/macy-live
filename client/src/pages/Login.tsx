@@ -79,14 +79,15 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 p-4 sm:p-6">
-      <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-20" />
+    <div className="min-h-screen flex items-center justify-center bg-background p-4 sm:p-6">
+      {/* Grid pattern background */}
+      <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 49px, currentColor 49px, currentColor 50px), repeating-linear-gradient(90deg, transparent, transparent 49px, currentColor 49px, currentColor 50px)', backgroundSize: '50px 50px' }} />
       
       <div className="w-full max-w-5xl relative">
         <Button
           variant="ghost"
           size="sm"
-          className="absolute left-0 top-0 text-slate-400 hover:text-white mb-4"
+          className="absolute left-0 top-0 text-muted-foreground hover:text-foreground mb-4"
           onClick={() => setLocation("/")}
         >
           <ArrowLeft className="h-4 w-4 mr-2" />
@@ -97,13 +98,13 @@ export default function Login() {
           <div className="text-center mb-8">
             <div className="flex justify-center mb-4">
               <div className="w-16 h-16 bg-gradient-to-br from-cyan-400 to-purple-600 rounded-full flex items-center justify-center">
-                <LogIn className="h-8 w-8 text-white" />
+                <LogIn className="h-8 w-8 text-foreground" />
               </div>
             </div>
             <h1 className="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-cyan-400 to-purple-600 bg-clip-text text-transparent mb-2">
               選擇模擬帳號登入
             </h1>
-            <p className="text-slate-400 text-lg">
+            <p className="text-muted-foreground text-lg">
               選擇一個帳號快速體驗 MACY LIVE 平台功能
             </p>
           </div>
@@ -114,28 +115,28 @@ export default function Login() {
               return (
                 <Card
                   key={account.id}
-                  className="backdrop-blur-sm bg-slate-900/90 border-purple-500/20 hover:border-purple-500/50 transition-all cursor-pointer group"
+                  className="backdrop-blur-sm bg-card/90 border-primary/20 hover:border-primary/50 transition-all cursor-pointer group"
                   onClick={() => !isLoading && handleMockLogin(account)}
                 >
                   <CardHeader className="space-y-1">
                     <div className="flex items-center gap-3">
                       <div className={`w-12 h-12 bg-gradient-to-br ${account.color} rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform`}>
-                        <Icon className="h-6 w-6 text-white" />
+                        <Icon className="h-6 w-6 text-foreground" />
                       </div>
                       <div>
-                        <CardTitle className="text-xl text-white">
+                        <CardTitle className="text-xl text-foreground">
                           {account.name}
                         </CardTitle>
-                        <p className="text-sm text-slate-400">{account.role}</p>
+                        <p className="text-sm text-muted-foreground">{account.role}</p>
                       </div>
                     </div>
                   </CardHeader>
                   <CardContent>
-                    <CardDescription className="text-slate-300 mb-4">
+                    <CardDescription className="text-muted-foreground mb-4">
                       {account.description}
                     </CardDescription>
                     <Button
-                      className={`w-full bg-gradient-to-r ${account.color} hover:opacity-90 text-white font-semibold`}
+                      className={`w-full bg-gradient-to-r ${account.color} hover:opacity-90 text-foreground font-semibold`}
                       disabled={isLoading}
                     >
                       {isLoading ? "登入中..." : "使用此帳號登入"}
@@ -147,10 +148,10 @@ export default function Login() {
           </div>
 
           <div className="mt-8 text-center">
-            <p className="text-slate-400 text-sm">
+            <p className="text-muted-foreground text-sm">
               這是演示模式,所有帳號都是模擬的測試帳號
             </p>
-            <p className="text-slate-500 text-xs mt-2">
+            <p className="text-muted-foreground text-xs mt-2">
               實際部署時可替換為真實的認證系統
             </p>
           </div>

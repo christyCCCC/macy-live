@@ -92,15 +92,15 @@ export default function Explore() {
               >
                 <Card className="overflow-hidden hover:border-primary transition-all cursor-pointer group">
                   <div className="aspect-video bg-gradient-to-br from-primary/20 to-secondary/20 relative">
-                    <Badge variant="secondary" className="absolute top-2 left-2 bg-red-500 text-white animate-pulse">
+                    <Badge variant="secondary" className="absolute top-2 left-2 bg-red-500 text-foreground animate-pulse">
                       <span className="w-2 h-2 bg-white rounded-full mr-2 inline-block"></span>
                       LIVE
                     </Badge>
-                    <div className="absolute top-2 right-2 bg-black/80 px-2 py-1 rounded text-xs flex items-center gap-1">
+                    <div className="absolute top-2 right-2 bg-background/80 px-2 py-1 rounded text-xs flex items-center gap-1">
                       <Eye className="w-3 h-3" />
                       {live.viewers}
                     </div>
-                    <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/50">
+                    <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-background/50">
                       <Play className="w-12 h-12 text-primary" />
                     </div>
                   </div>

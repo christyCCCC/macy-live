@@ -123,10 +123,10 @@ export default function CreatorProfile() {
                 >
                   <Card className="overflow-hidden hover:border-primary transition-all cursor-pointer group">
                     <div className="aspect-video bg-gradient-to-br from-primary/20 to-secondary/20 relative">
-                      <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/50">
+                      <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-background/50">
                         <Play className="w-12 h-12 text-primary" />
                       </div>
-                      <div className="absolute bottom-2 right-2 bg-black/80 px-2 py-1 rounded text-xs">
+                      <div className="absolute bottom-2 right-2 bg-background/80 px-2 py-1 rounded text-xs">
                         {video.duration}
                       </div>
                     </div>

@@ -104,7 +104,7 @@ export default function OnboardingPreview() {
             className="text-center space-y-6"
           >
             <div className="mx-auto w-24 h-24 bg-gradient-to-br from-primary via-purple-500 to-orange-500 rounded-full flex items-center justify-center">
-              <Sparkles className="w-12 h-12 text-white" />
+              <Sparkles className="w-12 h-12 text-foreground" />
             </div>
             <div>
               <h2 className="text-3xl font-bold mb-3">歡迎來到 MACY LIVE</h2>
@@ -272,7 +272,7 @@ export default function OnboardingPreview() {
                   htmlFor="avatar-upload"
                   className="absolute bottom-0 right-0 w-10 h-10 bg-primary rounded-full flex items-center justify-center cursor-pointer hover:bg-primary/90 transition-colors"
                 >
-                  <Camera className="w-5 h-5 text-white" />
+                  <Camera className="w-5 h-5 text-foreground" />
                 </label>
                 <input
                   id="avatar-upload"

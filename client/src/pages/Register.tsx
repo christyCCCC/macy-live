@@ -128,15 +128,16 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 p-4 sm:p-6">
-      <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-20" />
+    <div className="min-h-screen flex items-center justify-center bg-background p-4 sm:p-6">
+      {/* Grid pattern background */}
+      <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 49px, currentColor 49px, currentColor 50px), repeating-linear-gradient(90deg, transparent, transparent 49px, currentColor 49px, currentColor 50px)', backgroundSize: '50px 50px' }} />
       
-      <Card className="w-full max-w-md relative backdrop-blur-sm bg-slate-900/90 border-purple-500/20">
+      <Card className="w-full max-w-md relative backdrop-blur-sm bg-card/90 border-primary/20">
         <CardHeader className="space-y-1 px-4 sm:px-6">
           <Button
             variant="ghost"
             size="sm"
-            className="absolute left-2 sm:left-4 top-2 sm:top-4 text-slate-400 hover:text-white"
+            className="absolute left-2 sm:left-4 top-2 sm:top-4 text-muted-foreground hover:text-foreground"
             onClick={() => setLocation("/")}
           >
             <ArrowLeft className="h-4 w-4 mr-2" />
@@ -145,14 +146,14 @@ export default function Register() {
           
           <div className="flex justify-center pt-8 pb-2">
             <div className="w-12 h-12 bg-gradient-to-br from-cyan-400 to-purple-600 rounded-full flex items-center justify-center">
-              <UserPlus className="h-6 w-6 text-white" />
+              <UserPlus className="h-6 w-6 text-foreground" />
             </div>
           </div>
           
           <CardTitle className="text-2xl sm:text-3xl text-center bg-gradient-to-r from-cyan-400 to-purple-600 bg-clip-text text-transparent">
             註冊帳號
           </CardTitle>
-          <CardDescription className="text-center text-slate-400">
+          <CardDescription className="text-center text-muted-foreground">
             使用手機號碼快速註冊
           </CardDescription>
         </CardHeader>
@@ -161,7 +162,7 @@ export default function Register() {
           <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4">
             {/* Phone Number */}
             <div className="space-y-2">
-              <Label htmlFor="phone" className="text-slate-300">
+              <Label htmlFor="phone" className="text-muted-foreground">
                 <Smartphone className="inline h-4 w-4 mr-2" />
                 手機號碼
               </Label>
@@ -172,14 +173,14 @@ export default function Register() {
                   placeholder="0912345678"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="flex-1 bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
+                  className="flex-1 bg-accent/50 border-border text-foreground placeholder:text-muted-foreground"
                   disabled={isLoading}
                 />
                 <Button
                   type="button"
                   onClick={handleSendCode}
                   disabled={isLoading || countdown > 0}
-                  className="bg-purple-600 hover:bg-purple-700 whitespace-nowrap"
+                  className="bg-primary hover:bg-primary/90 whitespace-nowrap"
                 >
                   {countdown > 0 ? `${countdown}秒` : "發送驗證碼"}
                 </Button>
@@ -189,7 +190,7 @@ export default function Register() {
             {/* Verification Code */}
             {codeSent && (
               <div className="space-y-2">
-                <Label htmlFor="code" className="text-slate-300">
+                <Label htmlFor="code" className="text-muted-foreground">
                   <Hash className="inline h-4 w-4 mr-2" />
                   驗證碼
                 </Label>
@@ -200,7 +201,7 @@ export default function Register() {
                   value={code}
                   onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                   maxLength={6}
-                  className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
+                  className="bg-accent/50 border-border text-foreground placeholder:text-muted-foreground"
                   disabled={isLoading}
                 />
               </div>
@@ -208,7 +209,7 @@ export default function Register() {
 
             {/* Name (Optional) */}
             <div className="space-y-2">
-              <Label htmlFor="name" className="text-slate-300">
+              <Label htmlFor="name" className="text-muted-foreground">
                 <User className="inline h-4 w-4 mr-2" />
                 姓名 (選填)
               </Label>
@@ -218,14 +219,14 @@ export default function Register() {
                 placeholder="請輸入您的姓名"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="bg-slate-800/50 border-slate-700 text-white placeholder:text-slate-500"
+                className="bg-accent/50 border-border text-foreground placeholder:text-muted-foreground"
                 disabled={isLoading}
               />
             </div>
 
             <Button
               type="submit"
-              className="w-full bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-600 hover:to-purple-700 text-white font-semibold"
+              className="w-full bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-600 hover:to-purple-700 text-foreground font-semibold"
               disabled={isLoading || !codeSent}
             >
               {isLoading ? "註冊中..." : "立即註冊"}
@@ -235,10 +236,10 @@ export default function Register() {
           {/* Divider */}
           <div className="relative my-4 sm:my-6">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-slate-700" />
+              <div className="w-full border-t border-border" />
             </div>
             <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-slate-900 px-2 text-slate-500">或使用 Google 註冊</span>
+              <span className="bg-card px-2 text-muted-foreground">或使用 Google 註冊</span>
             </div>
           </div>
 
@@ -259,7 +260,7 @@ export default function Register() {
           </Button>
 
           {/* Login Link */}
-          <div className="mt-4 sm:mt-6 text-center text-sm text-slate-400">
+          <div className="mt-4 sm:mt-6 text-center text-sm text-muted-foreground">
             已經有帳號?{" "}
             <button
               onClick={() => setLocation("/login")}

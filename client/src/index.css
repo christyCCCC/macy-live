@@ -43,62 +43,62 @@
 }
 
 :root {
-  /* MACY LIVE Brand Colors - Dark Theme (Default) */
-  --radius: 0.5rem;
+  /* MACY LIVE Brand Colors - Light Artistic Theme */
+  --radius: 0.75rem;
   
-  /* Base colors */
-  --background: oklch(0 0 0);                    /* Pure Black #000000 */
-  --foreground: oklch(0.72 0 0);                 /* Silver #B8B8B8 */
+  /* Base colors - Pure White Background */
+  --background: oklch(1 0 0);                    /* Pure White #FFFFFF */
+  --foreground: oklch(0.25 0.02 260);            /* Deep Gray #2C3E50 */
   
-  /* Card colors */
-  --card: oklch(0.05 0 0);                       /* Slightly lighter black */
-  --card-foreground: oklch(0.72 0 0);            /* Silver */
+  /* Card colors - White with subtle warmth */
+  --card: oklch(0.99 0.005 60);                  /* Soft White #FFFFFF */
+  --card-foreground: oklch(0.25 0.02 260);       /* Deep Gray */
   
   /* Popover colors */
-  --popover: oklch(0.08 0 0);                    /* Dark popover */
-  --popover-foreground: oklch(0.72 0 0);         /* Silver */
+  --popover: oklch(0.99 0.005 60);               /* Soft White */
+  --popover-foreground: oklch(0.25 0.02 260);    /* Deep Gray */
   
-  /* Primary - Electric Blue #00FFFF */
-  --primary: oklch(0.91 0.25 195);               /* Electric Blue */
-  --primary-foreground: oklch(0 0 0);            /* Black text */
+  /* Primary - Coral Pink #FF9B9B */
+  --primary: oklch(0.75 0.12 15);                /* Coral Pink */
+  --primary-foreground: oklch(0.99 0 0);         /* White text */
   
-  /* Secondary - Pink Purple #C67EFF */
-  --secondary: oklch(0.75 0.2 300);              /* Pink Purple */
-  --secondary-foreground: oklch(0 0 0);          /* Black text */
+  /* Secondary - Mint Green #A8E6CF */
+  --secondary: oklch(0.85 0.08 155);             /* Mint Green */
+  --secondary-foreground: oklch(0.25 0.02 260);  /* Deep Gray text */
   
-  /* Accent - Bright Orange #FF9C33 */
-  --accent: oklch(0.72 0.15 50);                 /* Bright Orange */
-  --accent-foreground: oklch(0 0 0);             /* Black text */
+  /* Accent - Warm Gold #FFD700 */
+  --accent: oklch(0.88 0.15 85);                 /* Warm Gold */
+  --accent-foreground: oklch(0.25 0.02 260);     /* Deep Gray text */
   
   /* Muted */
-  --muted: oklch(0.15 0 0);                      /* Muted dark gray */
-  --muted-foreground: oklch(0.55 0 0);           /* Muted silver */
+  --muted: oklch(0.96 0 0);                      /* Very Light Gray */
+  --muted-foreground: oklch(0.5 0.02 260);       /* Medium Gray */
   
   /* Destructive */
-  --destructive: oklch(0.6 0.25 25);             /* Red */
-  --destructive-foreground: oklch(0.98 0 0);     /* White */
+  --destructive: oklch(0.6 0.2 25);              /* Soft Red */
+  --destructive-foreground: oklch(0.99 0 0);     /* White */
   
   /* Border & Input */
-  --border: oklch(0.2 0 0);                      /* Dark border */
-  --input: oklch(0.15 0 0);                      /* Dark input */
-  --ring: oklch(0.91 0.25 195);                  /* Electric Blue ring */
+  --border: oklch(0.85 0.01 60);                 /* Light Border */
+  --input: oklch(0.95 0.01 60);                  /* Light Input */
+  --ring: oklch(0.75 0.12 15);                   /* Coral Pink ring */
   
   /* Sidebar */
-  --sidebar: oklch(0.05 0 0);
-  --sidebar-foreground: oklch(0.72 0 0);
-  --sidebar-primary: oklch(0.91 0.25 195);
-  --sidebar-primary-foreground: oklch(0 0 0);
-  --sidebar-accent: oklch(0.15 0 0);
-  --sidebar-accent-foreground: oklch(0.72 0 0);
-  --sidebar-border: oklch(0.2 0 0);
-  --sidebar-ring: oklch(0.91 0.25 195);
+  --sidebar: oklch(0.99 0.005 60);
+  --sidebar-foreground: oklch(0.25 0.02 260);
+  --sidebar-primary: oklch(0.75 0.12 15);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: oklch(0.92 0.01 60);
+  --sidebar-accent-foreground: oklch(0.25 0.02 260);
+  --sidebar-border: oklch(0.85 0.01 60);
+  --sidebar-ring: oklch(0.75 0.12 15);
   
   /* Chart colors */
-  --chart-1: oklch(0.91 0.25 195);               /* Electric Blue */
-  --chart-2: oklch(0.75 0.2 300);                /* Pink Purple */
-  --chart-3: oklch(0.72 0.15 50);                /* Bright Orange */
-  --chart-4: oklch(0.6 0.2 195);                 /* Darker Blue */
-  --chart-5: oklch(0.5 0.15 300);                /* Darker Purple */
+  --chart-1: oklch(0.75 0.12 15);                /* Coral Pink */
+  --chart-2: oklch(0.85 0.08 155);               /* Mint Green */
+  --chart-3: oklch(0.78 0.12 285);               /* Lavender */
+  --chart-4: oklch(0.82 0.1 200);                /* Sky Blue */
+  --chart-5: oklch(0.88 0.15 85);                /* Warm Gold */
 }
 
 /* Dark theme is the default for MACY LIVE, so .dark class uses same values */
@@ -117,22 +117,22 @@
     font-weight: 700;
   }
   
-  /* Neon glow effect */
-  .neon-glow {
-    box-shadow: 0 0 20px rgba(0, 255, 255, 0.5), 0 0 40px rgba(0, 255, 255, 0.3);
+  /* Soft shadow effects */
+  .soft-shadow {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08), 0 4px 16px rgba(0, 0, 0, 0.04);
   }
   
-  .neon-glow-purple {
-    box-shadow: 0 0 20px rgba(198, 126, 255, 0.5), 0 0 40px rgba(198, 126, 255, 0.3);
+  .soft-shadow-hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1), 0 8px 24px rgba(0, 0, 0, 0.06);
   }
   
   /* Gradient backgrounds */
   .bg-gradient-primary {
-    background: linear-gradient(135deg, oklch(0.91 0.25 195) 0%, oklch(0.75 0.2 300) 100%);
+    background: linear-gradient(135deg, oklch(0.75 0.12 15) 0%, oklch(0.85 0.08 155) 100%);
   }
   
-  .bg-gradient-stage {
-    background: radial-gradient(ellipse at center, oklch(0.05 0 0) 0%, oklch(0 0 0) 70%);
+  .bg-gradient-warm {
+    background: linear-gradient(135deg, oklch(0.97 0.01 60) 0%, oklch(0.95 0.02 40) 100%);
   }
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),

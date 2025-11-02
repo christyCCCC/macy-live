@@ -185,7 +185,7 @@ export default function Landing() {
                   <Zap className="w-5 h-5 mr-2" />
                   免費註冊
                 </Button>
-                <Button size="lg" variant="outline" className="text-lg px-8 border-black text-black hover:bg-black/10" onClick={() => setLocation('/explore')}>
+                <Button size="lg" variant="outline" className="text-lg px-8 border-black text-black hover:bg-background/10" onClick={() => setLocation('/explore')}>
                   了解更多
                 </Button>
               </div>
@@ -230,7 +230,7 @@ export default function Landing() {
                     alt="數位藝術大賽"
                     className="w-full h-full object-cover"
                   />
-                  <Badge className="absolute top-3 left-3 bg-red-500 text-white border-0">
+                  <Badge className="absolute top-3 left-3 bg-red-500 text-foreground border-0">
                     進行中
                   </Badge>
                 </div>
@@ -272,7 +272,7 @@ export default function Landing() {
                     alt="NFT 創作挑戰"
                     className="w-full h-full object-cover"
                   />
-                  <Badge className="absolute top-3 left-3 bg-green-500 text-white border-0">
+                  <Badge className="absolute top-3 left-3 bg-green-500 text-foreground border-0">
                     即將開始
                   </Badge>
                 </div>

@@ -5,6 +5,11 @@ import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
+import Live from "./pages/Live";
+import ExploreLatest from "./pages/ExploreLatest";
+import ExploreTrending from "./pages/ExploreTrending";
+import ArtworkDetail from "./pages/ArtworkDetail";
+import ArtistProfile from "./pages/ArtistProfile";
 import UserProfile from "./pages/UserProfile";
 import AccountSettings from "@/pages/AccountSettings";
 import NotificationSettings from "@/pages/NotificationSettings";
@@ -50,7 +55,13 @@ function Router() {
       <Route path="/my-feed" component={MyFeed} />
       <Route path="/community" component={Community} />
       <Route path={"/artist-zone"} component={ArtistZone} />
-      <Route path={"/404"} component={NotFound} />
+      <Route path={"/"} component={Home} />
+      <Route path={"/live"} component={Live} />
+      <Route path={"/explore/latest"} component={ExploreLatest} />
+      <Route path={"/explore/trending"} component={ExploreTrending} />
+      <Route path={"/artwork/:id"} component={ArtworkDetail} />
+      <Route path={"/artist/:id"} component={ArtistProfile} />
+      <Route path={"404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
     </Switch>

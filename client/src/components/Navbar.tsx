@@ -10,7 +10,7 @@ import {
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { APP_LOGO, APP_TITLE } from "@/const";
-import { Home, Compass, Radio, TrendingUp, Palette, User, Settings, LogOut, Menu, LogIn, ChevronDown, Sparkles, Clock } from "lucide-react";
+import { Home, Compass, Radio, TrendingUp, Palette, User, Settings, LogOut, Menu, LogIn, ChevronDown, Sparkles, Clock, MessageSquare } from "lucide-react";
 import { useLocation } from "wouter";
 import { useState } from "react";
 
@@ -88,6 +88,11 @@ export default function Navbar() {
                         <Sparkles className="mr-2 h-4 w-4" />
                         熱門推薦
                       </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem onClick={() => navigateTo("/community")}>
+                        <MessageSquare className="mr-2 h-4 w-4" />
+                        社群討論區
+                      </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 );
@@ -114,7 +119,7 @@ export default function Navbar() {
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" size="sm" className="relative h-9 w-9 rounded-full">
-                    <div className="h-8 w-8 rounded-full bg-gradient-to-br from-cyan-500 to-purple-600 flex items-center justify-center text-white font-semibold">
+                    <div className="h-8 w-8 rounded-full bg-gradient-to-br from-cyan-500 to-purple-600 flex items-center justify-center text-foreground font-semibold">
                       {user.name?.charAt(0).toUpperCase() || "U"}
                     </div>
                   </Button>
@@ -159,7 +164,7 @@ export default function Navbar() {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="sm" className="relative h-9 w-9 rounded-full mr-2">
-                  <div className="h-8 w-8 rounded-full bg-gradient-to-br from-cyan-500 to-purple-600 flex items-center justify-center text-white font-semibold">
+                  <div className="h-8 w-8 rounded-full bg-gradient-to-br from-cyan-500 to-purple-600 flex items-center justify-center text-foreground font-semibold">
                     {user.name?.charAt(0).toUpperCase() || "U"}
                   </div>
                 </Button>

@@ -71,7 +71,7 @@ export default function LiveRoom() {
               <a href="/" className="text-xl font-bold bg-gradient-primary bg-clip-text text-transparent">
                 MACY LIVE
               </a>
-              <Badge variant="secondary" className="bg-red-500 text-white animate-pulse">
+              <Badge variant="secondary" className="bg-red-500 text-foreground animate-pulse">
                 <span className="w-2 h-2 bg-white rounded-full mr-2 inline-block"></span>
                 LIVE
               </Badge>
@@ -88,7 +88,7 @@ export default function LiveRoom() {
               >
                 <MessageCircle className="w-5 h-5" />
                 {!showChat && unreadCount > 0 && (
-                  <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full text-[10px] flex items-center justify-center text-white font-bold animate-pulse">
+                  <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full text-[10px] flex items-center justify-center text-foreground font-bold animate-pulse">
                     {unreadCount > 9 ? '9+' : unreadCount}
                   </span>
                 )}
@@ -103,7 +103,7 @@ export default function LiveRoom() {
 
       <div className="flex-1 flex flex-col lg:flex-row">
         {/* Main Video Area */}
-        <div className="flex-1 flex flex-col bg-black">
+        <div className="flex-1 flex flex-col bg-background">
           {/* Video Player */}
           <div className="relative flex-1 bg-gradient-stage">
             {/* Mock Video */}
@@ -291,7 +291,7 @@ export default function LiveRoom() {
           >
             <MessageCircle className="w-6 h-6" />
             {unreadCount > 0 && (
-              <span className="absolute -top-2 -left-2 w-6 h-6 bg-red-500 rounded-full text-xs flex items-center justify-center text-white font-bold animate-pulse">
+              <span className="absolute -top-2 -left-2 w-6 h-6 bg-red-500 rounded-full text-xs flex items-center justify-center text-foreground font-bold animate-pulse">
                 {unreadCount > 9 ? '9+' : unreadCount}
               </span>
             )}
